@@ -1,0 +1,299 @@
+/* El menú se abre al pasar el cursor y también al recorrerlo con el teclado (:has(:focus-visible)). */
+:host {
+  display: block;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 100vh;
+  z-index: 50;
+  overflow: hidden;
+  transition: width 220ms var(--rt-ease-out), flex-basis 220ms var(--rt-ease-out);
+}
+
+:host:hover,
+:host:has(:focus-visible) {
+  flex-basis: 240px;
+  width: 240px;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  padding: 16px 0 14px;
+  background: var(--rt-verde-500);
+  box-shadow: 4px 0 24px rgba(22, 163, 74, 0.12);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  min-height: 64px;
+  margin: 0 6px 18px;
+  overflow: hidden;
+}
+
+.brand img {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  padding: 0;
+  box-sizing: border-box;
+  object-fit: contain;
+  background: transparent;
+}
+
+.logo-text,
+.nav-label,
+.user-text {
+  min-width: 0;
+  max-width: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 160ms ease, max-width 220ms var(--rt-ease-out), margin 220ms var(--rt-ease-out);
+}
+
+:host:hover .logo-text,
+:host:has(:focus-visible) .logo-text,
+:host:hover .nav-label,
+:host:has(:focus-visible) .nav-label,
+:host:hover .user-text,
+:host:has(:focus-visible) .user-text {
+  max-width: 170px;
+  margin-left: 12px;
+  opacity: 1;
+}
+
+.logo-text {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* El menú sigue haciendo scroll con rueda, trackpad o táctil, pero sin mostrar la barra. */
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* Edge antiguo */
+}
+
+.sidebar nav::-webkit-scrollbar {
+  display: none;                /* Chrome, Edge, Safari */
+}
+
+.sidebar ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 17px;
+  list-style: none;
+}
+
+.nav-section-title {
+  height: 0;
+  margin: 0;
+  padding: 0 17px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: height 220ms var(--rt-ease-out), opacity 160ms ease, padding 220ms var(--rt-ease-out);
+}
+
+:host:hover .nav-section-title,
+:host:has(:focus-visible) .nav-section-title {
+  height: 20px;
+  padding-bottom: 6px;
+  opacity: 1;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #fff;
+  text-decoration: none;
+  transition: width 220ms var(--rt-ease-out), background-color 150ms ease, transform 160ms var(--rt-ease-out);
+}
+
+:host:hover .nav-link,
+:host:has(:focus-visible) .nav-link {
+  width: 100%;
+}
+
+/* Los botones tienen margen lateral: se resta para que no se salgan del menú. */
+:host:hover .logout-btn,
+:host:has(:focus-visible) .logout-btn {
+  width: calc(100% - 34px);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.nav-link.is-active {
+  background: #fff;
+  color: var(--rt-verde-600);
+}
+
+/* Con el menú abierto, el texto se acomoda al ancho disponible: baja a una segunda línea si hace falta. */
+.nav-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+:host:hover .nav-label,
+:host:has(:focus-visible) .nav-label {
+  font-size: 0.88rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin: 12px 20px 0;
+  overflow: hidden;
+}
+
+.sidebar-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Nombre y rol en una línea; si no caben, terminan en "…" (el nombre completo sale al pasar el cursor). */
+.user-text p {
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.user-text p + p {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.logout-btn {
+  margin: 10px 17px 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.logout-btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.nav-link.is-active:focus-visible {
+  outline-color: var(--rt-verde-600);
+}
+
+/* Móvil: panel que abre el botón del topbar (posición fija en admin-layout.css) */
+@media (max-width: 767px) {
+  :host {
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform 300ms var(--rt-ease-panel);
+  }
+
+  :host(.is-open) {
+    transform: none;
+    box-shadow: 8px 0 30px rgba(15, 23, 42, 0.25);
+  }
+
+  :host:hover {
+    width: 260px;
+  }
+
+  .logo-text,
+  .nav-label,
+  .user-text {
+    max-width: 170px;
+    margin-left: 12px;
+    opacity: 1;
+  }
+
+  .nav-label {
+    font-size: 0.88rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .nav-section-title {
+    height: 20px;
+    padding-bottom: 6px;
+    opacity: 1;
+  }
+
+  .nav-link {
+    width: 100%;
+  }
+
+  .logout-btn {
+    width: calc(100% - 34px);
+  }
+}
+
+/* Respuesta al presionar un elemento del menú. */
+.nav-link:active {
+  transform: scale(0.97);
+}

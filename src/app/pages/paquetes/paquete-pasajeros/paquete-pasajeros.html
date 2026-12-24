@@ -1,0 +1,85 @@
+@if (aviso()) {
+  <p class="paquetes-aviso" role="status">{{ aviso() }}</p>
+}
+@if (error()) {
+  <p class="paquetes-aviso paquetes-aviso-error" role="alert">{{ error() }}</p>
+}
+
+@if (cargandoSalidas()) {
+  <app-estado-vacio tipo="cargando" mensaje="Cargando salidas..." />
+} @else if (!salidas().length) {
+  <app-estado-vacio tipo="vacio" mensaje="Este paquete aún no tiene salidas programadas. Prográmalas desde el detalle del bus." />
+} @else {
+  <label class="pasajeros-salida">
+    Salida
+    <select (change)="elegir($any($event.target).value)" aria-label="Salida del paquete">
+      @for (s of salidas(); track s.id) {
+        <option [value]="s.id" [selected]="s.id === salida()?.id">{{ etiquetaSalida(s) }}</option>
+      }
+    </select>
+  </label>
+
+  <p class="pasajeros-hint">Solo aparecen los pasajeros con el pago aprobado. Las reservas canceladas o vencidas no se muestran.</p>
+
+  @if (cargandoPasajeros() && !pasajeros().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando pasajeros..." />
+  } @else if (!pasajeros().length) {
+    @if (!error()) {
+      <app-estado-vacio tipo="vacio" mensaje="Esta salida no tiene pasajeros con pago aprobado." />
+    } @else {
+      <app-estado-vacio tipo="error" mensaje="No se pudo cargar la lista.">
+        <button type="button" class="users-btn-secondary" (click)="recargar()">Reintentar</button>
+      </app-estado-vacio>
+    }
+  } @else {
+    <div class="users-table-wrap">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Pasajero</th>
+            <th>Documento</th>
+            <th>Silla</th>
+            <th>Código</th>
+            <th>Abordaje</th>
+            @if (puedeCancelar(salida())) {
+              <th><span class="sr-only">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pasajeros(); track p.id) {
+            <tr>
+              <td>{{ p.nombre }}</td>
+              <td>{{ p.documento || '-' }}</td>
+              <td>{{ p.asiento }}</td>
+              <td>{{ p.codigo }}</td>
+              <td><span class="status-pill" [class.is-off]="p.estado !== 'ABORDO'">{{ abordaje(p) }}</span></td>
+              @if (puedeCancelar(salida())) {
+                <td>
+                  <button
+                    type="button"
+                    class="users-btn-danger"
+                    [disabled]="cancelandoId() === p.id"
+                    (click)="aCancelar = p">
+                    {{ cancelandoId() === p.id ? 'Cancelando...' : 'Cancelar reserva' }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="pasajeros-hint">{{ pasajeros().length }} {{ pasajeros().length === 1 ? 'pasajero' : 'pasajeros' }} con pago aprobado.</p>
+  }
+}
+
+<app-confirmar-dialogo
+  [abierto]="!!aCancelar"
+  titulo="Cancelar reserva"
+  [mensaje]="'¿Cancelar la reserva de ' + (aCancelar?.nombre ?? '') + '? Sus sillas quedarán libres y saldrá de la lista. El pago se conserva para la auditoría.'"
+  textoConfirmar="Cancelar reserva"
+  textoCancelar="Volver"
+  [peligro]="true"
+  (confirmar)="cancelar()"
+  (cancelar)="aCancelar = null" />

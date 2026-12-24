@@ -1,0 +1,86 @@
+/* Estilos globales de RutaTour */
+
+@import 'tailwindcss';
+@import './admin-list.css';
+
+html,
+body {
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Identidad visual: verde de marca, fondo claro y textos en gris azulado.
+   Todas las páginas deben usar estas variables en lugar de colores sueltos. */
+:root {
+  --rt-verde-50: #f0fdf4;
+  --rt-verde-100: #e8f8ee;
+  --rt-verde-500: #22c55e;
+  --rt-verde-600: #16a34a;
+  --rt-verde-700: #15803d;
+
+  --rt-tinta: #1c2430;
+  --rt-texto: #1f2937;
+  /* Gris de textos secundarios: cumple contraste 4.5:1 sobre blanco y sobre el fondo. */
+  --rt-texto-suave: #66717e;
+  --rt-borde: #e7edf2;
+  --rt-fondo: #f4f7f5;
+  --rt-superficie: #ffffff;
+
+  --rt-peligro: #dc2626;
+  --rt-peligro-fondo: #fef2f2;
+  --rt-aviso: #d97706;
+
+  --rt-radio: 12px;
+  --rt-radio-lg: 16px;
+  --rt-sombra: 0 6px 18px rgba(15, 23, 42, 0.05);
+  --rt-sombra-hover: 0 14px 30px rgba(15, 23, 42, 0.1);
+  --rt-fuente: 'Poppins', Arial, sans-serif;
+
+  /* Curvas de movimiento (más marcadas que las de CSS por defecto). Entradas y salidas: ease-out. */
+  --rt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --rt-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --rt-ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --sidebar-gradient-start: #16a34a;
+  --sidebar-gradient-end: #22c55e;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--rt-texto);
+  /* Fondo de todas las páginas: imagen de public/fondo-login.png */
+  background: var(--rt-fondo) url('/fondo-login.png') center / cover no-repeat fixed;
+}
+
+/* Foco visible con teclado en todo el panel (el menú lateral define el suyo, en blanco). */
+.shell :focus-visible {
+  outline: 2px solid var(--rt-verde-700);
+  outline-offset: 2px;
+}
+
+/* El control compartido detiene también las animaciones propias de cada página. */
+.shell .rt-motion-off *,
+.shell .rt-motion-off *::before,
+.shell .rt-motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Quien pide menos movimiento no ve transiciones ni animaciones del panel. */
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .shell *::before,
+  .shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

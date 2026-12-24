@@ -1,0 +1,53 @@
+
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal users-modal-wide" (click)="$event.stopPropagation()">
+      <h2>Asignar hotel a {{ destino.nombre }}</h2>
+      <p class="users-modal-hint">
+        Marca uno o más hoteles para este destino. Un hotel puede estar en varios destinos; desmarcarlo solo lo quita de este.
+      </p>
+
+      @if (error) {
+        <p class="users-modal-error">{{ error }}</p>
+      }
+
+      <!-- Zona con scroll propio: .users-modal no deja desbordar su contenido. -->
+      <div style="flex: 1; min-height: 0; overflow-y: auto; margin-top: 1rem; padding-right: 0.25rem">
+        @if (hoteles.length) {
+          <div class="cards-grid">
+            @for (hotel of hoteles; track hotel.id) {
+              <div>
+                <app-tarjeta-registro
+                  [titulo]="hotel.nombre"
+                  [dato]="hotel.direccion"
+                  [imagen]="foto(hotel)"
+                  icono="hotel"
+                  [estado]="estadoHotel(hotel)"
+                  [estadoOk]="hotelMarcado(hotel.id)" />
+                <div class="users-modal-actions">
+                  <label class="users-check-item">
+                    <input
+                      type="checkbox"
+                      [checked]="hotelMarcado(hotel.id)"
+                      (change)="alternarHotel(hotel.id, $any($event.target).checked)" />
+                    <span>Asignar</span>
+                  </label>
+                  <a class="users-btn-secondary" [routerLink]="['../../hoteles', hotel.id]" target="_blank" rel="noopener">
+                    Ver información
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="user-meta">No hay hoteles disponibles para tu agencia.</p>
+        }
+      </div>
+
+      <div class="users-modal-actions">
+        <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        <button type="button" class="users-btn-primary" (click)="guardarHotelesDestino()" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar hoteles' }}
+        </button>
+      </div>
+    </div>
+  </div>

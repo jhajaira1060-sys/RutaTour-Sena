@@ -1,0 +1,138 @@
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>{{ admin ? 'Editar administrador' : 'Nuevo administrador' }}</h2>
+
+      @if (errorModal) {
+        <p class="users-modal-error">{{ errorModal }}</p>
+      }
+
+      <form (ngSubmit)="guardarAdmin()" #adminForm="ngForm" novalidate>
+        <label>
+          Nombre completo
+          <input
+            type="text"
+            name="nombre_completo"
+            maxlength="200"
+            [(ngModel)]="formAdmin.nombre_completo"
+            #nombreCompleto="ngModel"
+            required />
+          @if (nombreCompleto.invalid && nombreCompleto.touched) {
+            <small class="users-field-error">El nombre completo es obligatorio.</small>
+          }
+        </label>
+
+        <label>
+          Agencia
+          <select
+            name="agencia_id"
+            [(ngModel)]="formAdmin.agencia_id"
+            #agenciaId="ngModel"
+            required>
+            <option [ngValue]="null" disabled>Selecciona una agencia</option>
+            @for (agencia of agencias; track agencia.id) {
+              <option [ngValue]="agencia.id">{{ agencia.nombre }}</option>
+            }
+          </select>
+          @if (agenciaId.invalid && agenciaId.touched) {
+            <small class="users-field-error">Debes seleccionar una agencia.</small>
+          }
+        </label>
+
+        <label>
+          Tipo de documento
+          <select
+            name="tipo_documento"
+            [(ngModel)]="formAdmin.tipo_documento"
+            #tipoDocumento="ngModel"
+            required>
+            <option value="" disabled>Selecciona una opción</option>
+            <option value="CC">CC - Cédula de ciudadanía</option>
+            <option value="CE">CE - Cédula de extranjería</option>
+            <option value="TI">TI - Tarjeta de identidad</option>
+            <option value="PA">PA - Pasaporte</option>
+            <option value="NIT">NIT</option>
+          </select>
+          @if (tipoDocumento.invalid && tipoDocumento.touched) {
+            <small class="users-field-error">Selecciona el tipo de documento.</small>
+          }
+        </label>
+
+        <label>
+          Número de documento
+          <input
+            type="text"
+            name="numero_documento"
+            maxlength="30"
+            inputmode="numeric"
+            pattern="[0-9]+"
+            [(ngModel)]="formAdmin.numero_documento"
+            #numeroDocumento="ngModel"
+            required />
+          @if (numeroDocumento.invalid && numeroDocumento.touched) {
+            <small class="users-field-error">Ingresa un numero de documento valido (solo digitos).</small>
+          }
+        </label>
+
+        <label>
+          Correo
+          <input
+            type="email"
+            name="correo"
+            maxlength="150"
+            [(ngModel)]="formAdmin.correo"
+            #correo="ngModel"
+            required
+            email />
+          @if (correo.invalid && correo.touched) {
+            <small class="users-field-error">Ingresa un correo valido.</small>
+          }
+        </label>
+
+        <label>
+          Celular
+          <input
+            appCelular
+            name="telefono"
+            [(ngModel)]="formAdmin.telefono"
+            #telefono="ngModel"
+            required />
+          @if (telefono.errors?.['required'] && telefono.touched) {
+            <small class="users-field-error">El celular es obligatorio.</small>
+          } @else if (telefono.errors?.['celular'] && telefono.touched) {
+            <small class="users-field-error">{{ mensajeCelular }}</small>
+          }
+        </label>
+
+        @if (!admin) {
+          <label>
+            Contraseña
+            <input
+              type="password"
+              name="contrasena"
+              maxlength="255"
+              minlength="8"
+              autocomplete="new-password"
+              [(ngModel)]="formAdmin.contrasena"
+              #contrasena="ngModel"
+              required />
+            @if (contrasena.invalid && contrasena.touched) {
+              <small class="users-field-error">La contrasena debe tener al menos 8 caracteres.</small>
+            }
+          </label>
+        }
+
+        @if (debeVerificarCorreo) {
+          <app-verificar-correo [correo]="formAdmin.correo || ''" (verificado)="tokenCorreo = $event" />
+        }
+
+        <app-campo-foto [fotoActual]="admin?.foto_url" (elegida)="foto = $event" />
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="adminForm.invalid || guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

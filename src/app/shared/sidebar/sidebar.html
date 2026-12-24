@@ -1,0 +1,56 @@
+<aside class="sidebar" aria-label="Menú principal">
+  <div class="brand">
+    <img src="/logo-rutatur-blanco.png" alt="Ruta Tour" />
+    <span class="logo-text">Ruta Tour</span>
+  </div>
+
+  <nav aria-label="Navegación">
+    @for (seccion of secciones; track seccion.titulo) {
+      <div>
+        <p class="nav-section-title">{{ seccion.titulo }}</p>
+        <ul>
+          @for (item of seccion.items; track item.path) {
+            <li>
+              <a
+                class="nav-link"
+                [routerLink]="item.path"
+                routerLinkActive="is-active"
+                ariaCurrentWhenActive="page"
+                [title]="item.label"
+                (click)="cerrar.emit()">
+                <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+                <span class="nav-label">{{ item.label }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar-user" [title]="currentUser.name">
+    <div class="sidebar-avatar"><app-foto-perfil [usuario]="currentUser" /></div>
+    <div class="user-text">
+      <p>{{ currentUser.name }}</p>
+      <p>{{ currentUser.role }}</p>
+    </div>
+  </div>
+
+  @if (biometriaDisponible) {
+    <button
+      type="button"
+      class="nav-link logout-btn"
+      [disabled]="activandoBiometria"
+      [title]="mensajeBiometria || ('Activar ' + etiquetaBiometria)"
+      (click)="activarEquipo()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+      <span class="nav-label">{{ mensajeBiometria || (activandoBiometria ? 'Activando...' : 'Activar ' + etiquetaBiometria) }}</span>
+    </button>
+  }
+
+  <button type="button" class="nav-link logout-btn" title="Cerrar sesión" (click)="cerrarSesion()">
+    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+    <span class="nav-label">Cerrar sesión</span>
+  </button>
+</aside>

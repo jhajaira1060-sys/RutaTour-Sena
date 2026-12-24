@@ -1,0 +1,47 @@
+<section class="users-page">
+  <app-page-header titulo="Buses" descripcion="Consulta y administra los buses de la agencia.">
+    <button type="button" class="users-create" (click)="formAbierto = true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Crear bus
+    </button>
+  </app-page-header>
+
+  @if (errorAccion()) {
+    <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando buses..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!todos().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay buses registrados." />
+  } @else if (!filtrados().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay buses que coincidan con tu búsqueda." />
+  } @else {
+    <div class="cards-grid">
+      @for (bus of deLaPagina(); track bus.id) {
+        <app-tarjeta-registro
+          [titulo]="bus.placa"
+          [dato]="dato(bus)"
+          [estado]="bus.estado"
+          [estadoOk]="esActivo(bus)"
+          icono="directions_bus"
+          [enlace]="[bus.id]" />
+      }
+    </div>
+    <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+    <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} buses</p>
+  }
+</section>
+
+@if (formAbierto) {
+  <app-bus-form
+    [bus]="null"
+    [agencias]="agencias()"
+    [tiposBus]="tiposBus()"
+    (guardado)="alGuardar()"
+    (cerrar)="formAbierto = false" />
+}

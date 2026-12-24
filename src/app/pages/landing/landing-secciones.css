@@ -1,0 +1,540 @@
+/* Landing pública: secciones debajo del hero. Las variables y la base están en landing.css. */
+
+/* ---------- Secciones ---------- */
+
+.seccion {
+  padding: 96px max(24px, calc((100% - var(--ancho)) / 2));
+  scroll-margin-top: 12px;
+}
+
+.seccion-papel {
+  background: var(--papel);
+}
+
+.titulo-seccion {
+  font-size: 1.08rem;
+  max-width: 22ch;
+}
+
+.bajada {
+  color: var(--texto);
+  font-size: 1.08rem;
+  margin-top: 16px;
+  max-width: 62ch;
+}
+
+/* ---------- Mensajes clave ---------- */
+
+.mensajes {
+  display: grid;
+  gap: 0 56px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 48px;
+}
+
+.mensaje {
+  border-top: 2px solid var(--tinta);
+  padding: 22px 0 36px;
+}
+
+.mensaje h3 {
+  font-size: 1.45rem;
+}
+
+.mensaje p {
+  color: var(--texto);
+  margin-top: 10px;
+  max-width: 46ch;
+}
+
+.mensaje-plan {
+  color: var(--senal-texto);
+  font-weight: 600;
+}
+
+/* ---------- Paquetes ---------- */
+
+.periodos {
+  background: #fff;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 36px;
+  padding: 4px;
+}
+
+.periodos legend {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.periodo {
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 9px 18px;
+}
+
+.periodo input {
+  opacity: 0;
+  position: absolute;
+}
+
+.periodo:has(input:checked) {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.periodo:has(input:focus-visible) {
+  outline: 3px solid var(--senal-texto);
+  outline-offset: 3px;
+}
+
+.periodo-nota {
+  color: var(--senal-texto);
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.planes {
+  align-items: stretch;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 28px;
+}
+
+.plan {
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px;
+  position: relative;
+}
+
+/* Insignia "Recomendado" del paquete destacado. */
+.plan-insignia {
+  align-self: flex-start;
+  background: #fff;
+  border-radius: 999px;
+  color: var(--senal-texto);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  text-transform: uppercase;
+}
+
+.plan-nombre {
+  font-size: 1.7rem;
+}
+
+.plan-adquirir {
+  margin-top: 18px;
+}
+
+.plan-para {
+  color: var(--texto);
+  font-size: 0.95rem;
+  margin-top: 6px;
+  min-height: 3em;
+}
+
+.plan-precio {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 18px;
+}
+
+.plan-valor {
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  font-weight: 900;
+}
+
+.plan-unidad {
+  color: var(--texto);
+  font-size: 0.95rem;
+}
+
+.plan-implementacion {
+  color: var(--texto);
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+
+.plan-incluye {
+  border-top: 1px solid var(--linea);
+  flex: 1;
+  font-size: 0.95rem;
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.plan-incluye li {
+  padding: 5px 0 5px 26px;
+  position: relative;
+}
+
+/* ✓ o ✗ al inicio de cada línea. */
+.plan-marca {
+  color: var(--senal-texto);
+  font-weight: 800;
+  left: 2px;
+  position: absolute;
+  top: 5px;
+}
+
+/* Lo que no incluye: gris que cumple 4.56:1 sobre blanco. */
+.plan-incluye li.no-incluye,
+.plan-incluye li.no-incluye .plan-marca {
+  color: #6b7785;
+}
+
+/* Texto para lectores de pantalla ("Incluye:" / "No incluye:"), oculto a la vista. */
+.solo-lector {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.plan-boton {
+  border-color: var(--tinta);
+  margin-top: 26px;
+}
+
+.plan-boton:hover {
+  background: var(--tinta);
+  color: #fff;
+}
+
+/* El paquete destacado repite el panel de señal del hero. */
+.plan-destacado {
+  background: var(--senal);
+  border-color: var(--senal);
+  box-shadow: inset 0 0 0 6px var(--senal), inset 0 0 0 8px #fff;
+  color: #fff;
+}
+
+.plan-destacado .plan-para,
+.plan-destacado .plan-unidad,
+.plan-destacado .plan-implementacion {
+  color: #f0fdf4;
+}
+
+.plan-destacado .plan-incluye {
+  border-top-color: rgba(255, 255, 255, 0.35);
+}
+
+.plan-destacado .plan-marca {
+  color: #fff;
+}
+
+.plan-destacado .plan-incluye li.no-incluye,
+.plan-destacado .plan-incluye li.no-incluye .plan-marca {
+  color: #f0fdf4;
+}
+
+/* Sobre el verde, el botón va en blanco con texto verde (5.02:1). */
+.plan-destacado .plan-boton {
+  background: #fff;
+  border-color: #fff;
+  color: var(--senal-texto);
+}
+
+.plan-destacado .plan-boton:hover {
+  background: var(--rt-verde-50, #f0fdf4);
+  color: var(--senal-texto);
+}
+
+/* ---------- Condiciones generales ---------- */
+
+.condiciones {
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  display: grid;
+  gap: 10px 40px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 20px;
+  padding: 24px 28px;
+}
+
+.condiciones li {
+  color: var(--texto);
+  font-size: 0.95rem;
+  padding-left: 22px;
+  position: relative;
+}
+
+.condiciones li::before {
+  background: var(--senal-texto);
+  border-radius: 2px;
+  content: '';
+  height: 8px;
+  left: 2px;
+  position: absolute;
+  top: 0.65em;
+  width: 8px;
+}
+
+/* ---------- Tabla comparativa ---------- */
+
+.titulo-tabla {
+  font-size: 1.5rem;
+  margin-top: 72px;
+  scroll-margin-top: 24px;
+}
+
+.tabla-caja {
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.tabla {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  min-width: 640px;
+  width: 100%;
+}
+
+.tabla th,
+.tabla td {
+  border-bottom: 1px solid var(--linea);
+  padding: 14px 18px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla tbody tr:last-child th,
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla thead th {
+  font-family: 'Overpass', 'Poppins', Arial, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.tabla tbody th {
+  font-weight: 500;
+  width: 34%;
+}
+
+.tabla td {
+  color: var(--texto);
+}
+
+.tabla td.celda-no {
+  color: #6b7785;
+}
+
+/* ---------- Cómo empezar ---------- */
+
+.pasos {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 48px;
+}
+
+.paso {
+  border-top: 4px solid var(--senal-texto);
+  padding-top: 18px;
+}
+
+.paso-numero {
+  color: var(--senal-texto);
+  display: block;
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.paso h3 {
+  font-size: 1.3rem;
+  margin-top: 6px;
+}
+
+.paso p {
+  color: var(--texto);
+  font-size: 0.97rem;
+  margin-top: 8px;
+}
+
+/* ---------- Preguntas ---------- */
+
+.preguntas {
+  margin-top: 36px;
+  max-width: 780px;
+}
+
+.preguntas details {
+  border-top: 2px solid var(--tinta);
+}
+
+.preguntas details:last-child {
+  border-bottom: 2px solid var(--tinta);
+}
+
+.preguntas summary {
+  cursor: pointer;
+  font-size: 1.08rem;
+  font-weight: 600;
+  list-style: none;
+  padding: 20px 44px 20px 0;
+  position: relative;
+}
+
+.preguntas summary::-webkit-details-marker {
+  display: none;
+}
+
+.preguntas summary::after {
+  content: '+';
+  font-family: 'Overpass', Arial, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  position: absolute;
+  right: 6px;
+  top: 18px;
+}
+
+.preguntas details[open] summary::after {
+  content: '−';
+}
+
+.preguntas details p {
+  color: var(--texto);
+  max-width: 62ch;
+  padding-bottom: 22px;
+}
+
+/* ---------- Cierre y pie ---------- */
+
+/* El final del landing usa el mismo gris del fondo del login. */
+.cierre {
+  background: var(--gris-login);
+  color: var(--tinta);
+  padding: 88px 24px;
+  text-align: center;
+}
+
+.cierre h2 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  margin: 0 auto;
+  max-width: 20ch;
+}
+
+.cierre p {
+  color: var(--texto);
+  margin: 16px 0 28px;
+}
+
+.pie {
+  background: var(--gris-login);
+  border-top: 1px solid var(--linea);
+  color: var(--texto);
+  display: flex;
+  font-size: 0.9rem;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 22px max(24px, calc((100% - var(--ancho)) / 2));
+}
+
+/* Enlace del pie en verde (4.56:1 sobre el gris del login). */
+.pie a {
+  color: var(--senal-texto);
+  font-weight: 600;
+}
+
+/* ---------- Pantallas medianas y pequeñas ---------- */
+
+@media (max-width: 980px) {
+  .planes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan-para {
+    min-height: 0;
+  }
+
+  .pasos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .seccion {
+    padding-bottom: 64px;
+    padding-top: 64px;
+  }
+
+  .mensajes,
+  .pasos,
+  .condiciones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .periodos {
+    display: flex;
+  }
+
+  .periodo {
+    flex: 1;
+    padding: 9px 6px;
+    text-align: center;
+  }
+}
+
+/* ---------- Movimiento ---------- */
+
+.periodo {
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.plan-valor,
+.tabla td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Las preguntas se despliegan en vez de saltar (en navegadores sin soporte se abren como siempre). */
+.preguntas details {
+  interpolate-size: allow-keywords;
+}
+
+.preguntas details::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition: height 250ms var(--ease-out), opacity 250ms var(--ease-out), content-visibility 250ms allow-discrete;
+}
+
+.preguntas details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .periodo,
+  .preguntas details::details-content {
+    transition: none;
+  }
+}

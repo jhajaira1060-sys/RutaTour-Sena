@@ -1,0 +1,15 @@
+.paquetes-aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--rt-verde-100);
+  border-radius: var(--rt-radio);
+  background: var(--rt-verde-50);
+  color: var(--rt-verde-700);
+  font-size: 0.85rem;
+}
+
+.paquetes-aviso-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: var(--rt-peligro);
+}

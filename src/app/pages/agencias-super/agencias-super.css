@@ -1,0 +1,28 @@
+.agencia-subtitulo {
+  margin: 0.5rem 0 0;
+  color: var(--rt-tinta);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.users-table a {
+  color: var(--rt-verde-700);
+  font-weight: 500;
+}
+
+.agencia-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.aviso-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--rt-radio);
+  background: #fef2f2;
+  color: var(--rt-peligro);
+  font-size: 0.85rem;
+}

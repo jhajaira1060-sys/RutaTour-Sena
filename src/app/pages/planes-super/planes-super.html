@@ -1,0 +1,131 @@
+<section class="users-page">
+  <app-page-header titulo="Planes" descripcion="Edita los tres planes que ve la landing y el WhatsApp del botón." />
+
+  <form class="wa-form" (ngSubmit)="guardarWhatsapp()">
+    <h2>WhatsApp de la landing</h2>
+    <p>Este celular abre el chat cuando pulsan WhatsApp en la landing de la app. Solo el súper puede cambiarlo.</p>
+    @if (errorWhatsapp()) {
+      <p class="aviso-error" role="alert">{{ errorWhatsapp() }}</p>
+    }
+    <label>
+      Celular
+      <input type="tel" name="whatsapp" inputmode="numeric" maxlength="10" [(ngModel)]="numeroWhatsapp" />
+    </label>
+    <button type="submit" class="users-btn-primary" [disabled]="guardandoWhatsapp()">
+      {{ guardandoWhatsapp() ? 'Guardando...' : 'Guardar número' }}
+    </button>
+  </form>
+
+  @if (aviso()) {
+    <p class="aviso-error" role="status" style="border-color: #bbf7d0; background: #f0fdf4; color: var(--rt-verde-700)">{{ aviso() }}</p>
+  }
+  @if (error() && planes().length) {
+    <p class="aviso-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando() && !planes().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando planes..." />
+  } @else if (error() && !planes().length) {
+    <app-estado-vacio tipo="error" [mensaje]="error()">
+      <button type="button" class="users-btn-secondary" (click)="cargar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!planes().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay planes creados." />
+  } @else {
+    <div class="users-card">
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Mensual</th>
+              <th>Trimestral</th>
+              <th>Anual</th>
+              <th>Topes</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of planes(); track plan.id) {
+              <tr>
+                <td>
+                  <p class="user-name">{{ plan.nombre }}</p>
+                  <p class="user-email">{{ plan.descripcion }}</p>
+                </td>
+                <td class="user-meta">{{ pesos(plan.precio_mensual) }}</td>
+                <td class="user-meta">{{ pesos(plan.precio_trimestral) }}</td>
+                <td class="user-meta">{{ pesos(plan.precio_anual) }}</td>
+                <td class="user-meta">
+                  {{ tope(plan.maximo_agencias, 'agencias', 'Agencias ilimitadas') }} ·
+                  {{ tope(plan.maximo_paquetes, 'paquetes', 'Paquetes ilimitados') }} ·
+                  {{ tope(plan.maximo_buses, 'buses', 'Buses ilimitados') }} ·
+                  {{ tope(plan.maximo_administradores, 'administradores', 'Administradores ilimitados') }}
+                </td>
+                <td>
+                  <button type="button" class="users-btn-secondary" (click)="abrirEditar(plan)">Editar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>
+
+@if (editando(); as plan) {
+  <div class="users-modal-overlay" (click)="cerrar()">
+    <div class="users-modal users-modal-wide" (click)="$event.stopPropagation()">
+      <h2>Editar {{ plan.nombre }}</h2>
+      @if (errorModal) {
+        <p class="users-modal-error" role="alert">{{ errorModal }}</p>
+      }
+      <form (ngSubmit)="guardar()">
+        <label>
+          Nombre
+          <input type="text" name="nombre" maxlength="100" [(ngModel)]="form.nombre" required />
+        </label>
+        <label>
+          Descripción
+          <textarea name="descripcion" maxlength="500" [(ngModel)]="form.descripcion"></textarea>
+        </label>
+        <label>
+          Precio mensual
+          <input type="number" name="precio_mensual" min="0" [(ngModel)]="form.precio_mensual" required />
+        </label>
+        <label>
+          Precio trimestral
+          <input type="number" name="precio_trimestral" min="0" [(ngModel)]="form.precio_trimestral" required />
+        </label>
+        <label>
+          Precio anual
+          <input type="number" name="precio_anual" min="0" [(ngModel)]="form.precio_anual" required />
+        </label>
+        <p class="users-modal-hint">Si cambias un precio, el anterior queda guardado y este pasa a ser el vigente.</p>
+        <p class="users-modal-hint">Deja un tope vacío para marcarlo como ilimitado.</p>
+        <label>
+          Máximo de agencias
+          <input type="number" name="maximo_agencias" min="1" [(ngModel)]="form.maximo_agencias" />
+        </label>
+        <label>
+          Máximo de paquetes
+          <input type="number" name="maximo_paquetes" min="1" [(ngModel)]="form.maximo_paquetes" />
+        </label>
+        <label>
+          Máximo de buses
+          <input type="number" name="maximo_buses" min="1" [(ngModel)]="form.maximo_buses" />
+        </label>
+        <label>
+          Máximo de administradores
+          <input type="number" name="maximo_administradores" min="1" [(ngModel)]="form.maximo_administradores" />
+        </label>
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar()" [disabled]="guardando()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

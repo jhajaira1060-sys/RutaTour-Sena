@@ -1,0 +1,31 @@
+<section class="users-page">
+  <a class="detalle-volver" routerLink="/super/agencias-super">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Volver a las agencias
+  </a>
+
+  @if (cargando() && !contexto.agencia()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando agencia..." />
+  } @else if (errorCarga()) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="cargar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else {
+    @if (contexto.agencia(); as agencia) {
+      <div class="detalle-titulo">
+        <h1>{{ agencia.nombre }}</h1>
+        <span class="status-pill" [class.is-off]="agencia.activo === false">
+          {{ agencia.activo === false ? 'desactivada' : 'activa' }}
+        </span>
+      </div>
+
+      <nav class="agencia-pestanas" aria-label="Secciones de la agencia">
+        @for (pestana of pestanas; track pestana.ruta) {
+          <a [routerLink]="pestana.ruta" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ pestana.texto }}</a>
+        }
+      </nav>
+
+      <router-outlet />
+    }
+  }
+</section>

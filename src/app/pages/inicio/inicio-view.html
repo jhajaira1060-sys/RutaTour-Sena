@@ -1,0 +1,127 @@
+<div
+  class="dash-container"
+  [class.dash-playing]="entradaActiva()"
+  [class.dash-force-motion]="movimientoSolicitado()"
+>
+  <header class="dash-hero">
+    <div class="dash-hero-texto">
+      <p class="dash-eyebrow">TU AGENCIA, EN UN VISTAZO</p>
+      <h1 class="dash-title">Hola{{ userName ? ', ' + userName : '' }}</h1>
+      <p class="dash-subtitle">Este es el resumen general de la plataforma.</p>
+    </div>
+    <p class="dash-hero-fecha">
+      <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>{{ today }}
+    </p>
+  </header>
+
+  <section class="dash-stats-grid" aria-label="Totales de la plataforma">
+    @if (cargando) {
+      @for (n of [1, 2, 3, 4]; track n) {
+        <div class="dash-card dash-skeleton" aria-hidden="true"></div>
+      }
+    } @else if (!stats.length) {
+      <div class="dash-card dash-span dash-estado">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        <p>No se pudieron cargar los totales. Revisa tu conexión e intenta de nuevo.</p>
+      </div>
+    } @else {
+      @for (stat of stats; track stat.label) {
+        <article class="dash-card dash-stat" [style.--item-index]="$index">
+          <div class="dash-stat-heading">
+            <p class="dash-label">{{ stat.label }}</p>
+            <span class="dash-stat-icono material-symbols-outlined" aria-hidden="true">{{
+              icono(stat.label)
+            }}</span>
+          </div>
+          <p class="dash-value">{{ stat.value }}</p>
+          <p class="dash-stat-caption">Total de registros</p>
+        </article>
+      }
+    }
+  </section>
+
+  <div class="dash-mid-grid">
+    <section class="dash-card dash-chart-card">
+      <div class="dash-card-heading">
+        <h2 class="dash-card-titulo">Ingresos por pagos</h2>
+        <span class="dash-tag">Últimos 7 días</span>
+      </div>
+      <p class="dash-card-nota">Pagos aprobados de tu agencia, agrupados por fecha de pago.</p>
+      @if (ventasCargando) {
+        <div class="dash-chart-loading dash-skeleton" role="status">Cargando ingresos…</div>
+      } @else if (ventasError) {
+        <div class="dash-estado dash-estado-alto">
+          <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+          <p>No se pudieron cargar los ingresos.</p>
+          <button class="dash-retry" type="button" (click)="cargarVentas()">Reintentar</button>
+        </div>
+      } @else {
+        <div class="dash-chart-summary">
+          <p class="dash-chart-total">{{ moneda(totalSales) }}</p>
+          <span class="dash-chart-legend">Ingresos aprobados · COP</span>
+        </div>
+        <app-dashboard-line-chart
+          [series]="weeklySales"
+          chartId="admin-ingresos-area"
+          [animate]="entradaActiva()"
+          description="Ingresos diarios de pagos aprobados de los últimos siete días, en pesos colombianos"
+        />
+        @if (totalSales === 0) {
+          <p class="dash-card-nota">No hay pagos aprobados en este período.</p>
+        }
+        <details class="dash-chart-data">
+          <summary>Ver valores por día</summary>
+          <table>
+            <caption>
+              Pagos aprobados de los últimos 7 días (COP)
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Ingresos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of weeklySales; track $index) {
+                <tr>
+                  <th scope="row">{{ item.day }}</th>
+                  <td>{{ moneda(item.value) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      }
+    </section>
+
+    <section class="dash-card dash-activity-card">
+      <div class="dash-card-heading">
+        <h2 class="dash-card-titulo">Últimos registros</h2>
+        <span class="material-symbols-outlined dash-heading-icon" aria-hidden="true">history</span>
+      </div>
+      <p class="dash-card-nota">Paquetes y pagos más recientes.</p>
+      @if (!recentActivity.length) {
+        <div class="dash-estado">
+          <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
+          <p>Todavía no hay registros.</p>
+        </div>
+      } @else {
+        <ul class="dash-activity-list">
+          @for (activity of recentActivity; track $index) {
+            <li class="dash-activity-item" [style.--item-index]="$index">
+              <span class="dash-activity-icon material-symbols-outlined" aria-hidden="true"
+                >receipt_long</span
+              >
+              <div class="dash-activity-texto">
+                <p class="dash-activity-title">{{ activity.title }}</p>
+                @if (activity.subtitle) {
+                  <p class="dash-activity-subtitle">{{ activity.subtitle }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</div>

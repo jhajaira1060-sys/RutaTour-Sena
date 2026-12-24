@@ -1,0 +1,147 @@
+.tq-modal {
+  width: min(100%, 560px);
+  max-height: calc(100dvh - 3rem);
+}
+
+.tq-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  margin-top: 0.75rem;
+  padding: 0 0.35rem 0.25rem 0;
+}
+
+.tq-modal > .users-modal-actions {
+  flex-shrink: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rt-borde);
+  background: #fff;
+}
+
+.tq-datos {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+}
+
+.tq-datos div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.tq-datos dt {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.tq-datos dd {
+  margin: 0;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.tq-subtitulo {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.tq-comprobante {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(16rem, 35vh);
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  object-fit: contain;
+}
+
+.tq-motivo {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tq-motivo textarea {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.status-pill.is-pendiente {
+  background: #fff4e5;
+  color: #c2410c;
+}
+
+.status-pill.is-rechazado {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+@media (max-width: 520px) {
+  .tq-modal {
+    max-height: calc(100dvh - 1rem);
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  .tq-datos div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .tq-overlay {
+    align-items: flex-start;
+    padding: 0.5rem;
+  }
+
+  .tq-modal > .users-modal-actions {
+    flex-wrap: wrap;
+    justify-content: stretch;
+    gap: 0.4rem;
+  }
+
+  .tq-modal > .users-modal-actions button {
+    flex: 1 1 8rem;
+  }
+
+  .tq-comprobante {
+    max-height: 30vh;
+  }
+}
+
+@media (max-height: 600px) {
+  .tq-modal {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .tq-comprobante {
+    max-height: 28vh;
+  }
+}
+
+.tq-vacio {
+  margin: 0 0 1.25rem;
+}
+
+.tq-link {
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+.aviso-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--rt-radio);
+  background: #fef2f2;
+  color: var(--rt-peligro);
+  font-size: 0.85rem;
+}

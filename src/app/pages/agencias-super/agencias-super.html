@@ -1,0 +1,112 @@
+<section class="users-page">
+  <app-page-header titulo="Agencias" descripcion="Gestiona las agencias registradas en la plataforma.">
+    <button type="button" class="users-create" (click)="abrirNueva()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Crear agencia
+    </button>
+  </app-page-header>
+
+  @if (errorAccion()) {
+    <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando agencias..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!todos().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay agencias registradas." />
+  } @else if (!filtrados().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay agencias que coincidan con tu búsqueda." />
+  } @else {
+    <div class="users-card">
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Agencia</th>
+              <th>NIT</th>
+              <th>Teléfono</th>
+              <th>Dirección</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (agencia of deLaPagina(); track agencia.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="user-avatar">{{ (agencia.nombre || 'A').trim().charAt(0) }}</span>
+                    <div>
+                      <p class="user-name">{{ agencia.nombre }}</p>
+                      <p class="user-email">{{ agencia.correo }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="user-meta">{{ agencia.nit }}</td>
+                <td class="user-meta">{{ agencia.telefono }}</td>
+                <td class="user-meta">{{ agencia.direccion }}</td>
+                <td>
+                  <span class="status-pill" [class.is-off]="agencia.activo === false">
+                    {{ agencia.activo === false ? 'desactivada' : 'activa' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="user-actions">
+                    <button type="button" class="icon-btn" (click)="verDetalle(agencia)" aria-label="Ver detalle">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn" (click)="verAdministradores(agencia)" aria-label="Ver administradores">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3z" />
+                        <path d="M8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3z" />
+                        <path d="M16 13c-2.7 0-8 1.3-8 4v2h8" />
+                        <path d="M8 13c-.7 0-4 .4-5.5 1.2" />
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn" (click)="abrirEditar(agencia)" aria-label="Editar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" />
+                        <path d="M13.5 6.5l3 3" />
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn icon-btn-danger" (click)="agenciaPorEliminar = agencia" aria-label="Eliminar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16" />
+                        <path d="M9 7V5h6v2" />
+                        <path d="M8 7l1 13h6l1-13" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} agencias</p>
+    </div>
+    <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+  }
+</section>
+
+@if (formAbierto) {
+  <app-agencia-form [agencia]="agenciaEnEdicion" (guardado)="alGuardar()" (cerrar)="cerrarForm()" />
+}
+
+<app-confirmar-dialogo
+  [abierto]="agenciaPorEliminar !== null"
+  titulo="Eliminar agencia"
+  [mensaje]="'¿Eliminar la agencia ' + (agenciaPorEliminar?.nombre ?? '') + '? Solo se puede si no tiene datos. Esta acción no se puede deshacer.'"
+  textoConfirmar="Eliminar"
+  [peligro]="true"
+  (confirmar)="eliminar()"
+  (cancelar)="agenciaPorEliminar = null" />

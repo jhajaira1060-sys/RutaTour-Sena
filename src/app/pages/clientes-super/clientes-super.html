@@ -1,0 +1,72 @@
+<section class="users-page">
+  <app-page-header titulo="Clientes" descripcion="Clientes registrados por su cuenta en la app, sin agencia." />
+
+  @if (error()) {
+    <p class="users-modal-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando clientes..." />
+  } @else if (!independientes().length && !error()) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay clientes registrados por su cuenta." />
+  } @else if (independientes().length) {
+    <div class="users-table-wrap">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Documento</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cliente of independientes(); track cliente.id) {
+            <tr [class.is-suspended]="estaSuspendido(cliente)">
+              <td>
+                <div class="user-cell">
+                  @if (cliente.foto_url) {
+                      <img class="user-avatar user-avatar-foto" [src]="cliente.foto_url" alt="" />
+                    } @else {
+                      <span class="user-avatar">{{ (cliente.nombre_completo || 'C').trim().charAt(0) }}</span>
+                    }
+                  <div>
+                    <p class="user-name">{{ cliente.nombre_completo }}</p>
+                    <p class="user-email">{{ cliente.correo }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="user-meta">{{ cliente.tipo_documento }} {{ cliente.numero_documento }}</td>
+              <td class="user-meta">{{ cliente.telefono }}</td>
+              <td>
+                <span class="status-pill" [class.is-off]="estaSuspendido(cliente)" [class.is-suspended]="estaSuspendido(cliente)">
+                  {{ estaSuspendido(cliente) ? 'suspendido' : 'activo' }}
+                </span>
+              </td>
+              <td>
+                <div class="user-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [class.icon-btn-warn]="!estaSuspendido(cliente)"
+                    [disabled]="guardandoId() === cliente.id"
+                    (click)="alternarSuspension(cliente)"
+                    [attr.aria-label]="estaSuspendido(cliente) ? 'Reactivar' : 'Suspender'"
+                    [attr.title]="estaSuspendido(cliente) ? 'Reactivar' : 'Suspender'">
+                    @if (estaSuspendido(cliente)) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8z" /><path d="M13 5h3v14h-3z" /></svg>
+                    }
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="users-footer">Mostrando {{ independientes().length }} clientes</p>
+  }
+</section>

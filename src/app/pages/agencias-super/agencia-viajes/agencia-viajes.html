@@ -1,0 +1,110 @@
+@if (errorAccion()) {
+  <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+}
+
+@if (cargando() && !viajes().length && !reservas().length) {
+  <app-estado-vacio tipo="cargando" mensaje="Cargando viajes y reservas..." />
+} @else if (errorCarga()) {
+  <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+    <button type="button" class="users-btn-secondary" (click)="cargar()">Reintentar</button>
+  </app-estado-vacio>
+} @else {
+  <h2 class="agencia-subtitulo">Viajes</h2>
+  @if (!viajes().length) {
+    <app-estado-vacio tipo="vacio" mensaje="Esta agencia no tiene viajes." />
+  } @else {
+    <div class="users-card">
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Paquete</th>
+              <th>Bus</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (viaje of viajesDePagina(); track viaje.id) {
+              <tr>
+                <td class="user-meta celda-fija">{{ formatearDia(viaje.fecha) }} · {{ viaje.hora }}</td>
+                <td class="user-meta">{{ viaje.paquete }}</td>
+                <td class="user-meta"><a [routerLink]="['../buses', viaje.bus_id]">{{ viaje.placa }}</a></td>
+                <td><span [class]="'status-pill ' + claseEstadoViaje(viaje.estado)">{{ etiquetaEstadoViaje(viaje.estado) }}</span></td>
+                <td>
+                  @if (sePuedeEliminar(viaje)) {
+                    <button type="button" class="users-btn-secondary" (click)="viajePorEliminar.set(viaje)">Eliminar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <app-paginador [total]="viajes().length" [pagina]="paginaViajes()" (cambiar)="paginaViajes.set($event)" />
+  }
+
+  <h2 class="agencia-subtitulo">Reservas</h2>
+  @if (!reservas().length) {
+    <app-estado-vacio tipo="vacio" mensaje="Esta agencia no tiene reservas." />
+  } @else {
+    <div class="users-card">
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Cliente</th>
+              <th>Paquete</th>
+              <th>Viaje</th>
+              <th>Sillas</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reserva of reservasDePagina(); track reserva.id) {
+              <tr>
+                <td class="user-meta">{{ reserva.codigo }}</td>
+                <td class="user-meta">{{ reserva.cliente_nombre }}</td>
+                <td class="user-meta">{{ reserva.paquete }}</td>
+                <td class="user-meta celda-fija">{{ reserva.viaje_fecha ? formatearDia(reserva.viaje_fecha) : 'Sin salida' }}{{ reserva.placa ? ' · ' + reserva.placa : '' }}</td>
+                <td class="user-meta">{{ reserva.asientos || '-' }}</td>
+                <td class="user-meta">{{ formatearPrecio(reserva.total) }}</td>
+                <td><span class="status-pill" [class.is-suspended]="reserva.estado === 'pendiente'" [class.is-off]="reserva.estado === 'cancelada' || reserva.estado === 'vencida'">{{ reserva.estado }}</span></td>
+                <td>
+                  @if (sePuedeCancelar(reserva)) {
+                    <button type="button" class="users-btn-secondary" (click)="reservaPorCancelar.set(reserva)">Cancelar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <app-paginador [total]="reservas().length" [pagina]="paginaReservas()" (cambiar)="paginaReservas.set($event)" />
+  }
+}
+
+<app-confirmar-dialogo
+  [abierto]="viajePorEliminar() !== null"
+  titulo="Eliminar viaje"
+  [mensaje]="'¿Eliminar el viaje del ' + (viajePorEliminar()?.fecha ?? '') + '? Esta acción no se puede deshacer.'"
+  textoConfirmar="Eliminar"
+  [peligro]="true"
+  (confirmar)="eliminarViaje()"
+  (cancelar)="viajePorEliminar.set(null)" />
+
+<app-confirmar-dialogo
+  [abierto]="reservaPorCancelar() !== null"
+  titulo="Cancelar reserva"
+  [mensaje]="'¿Cancelar la reserva ' + (reservaPorCancelar()?.codigo ?? '') + '? Sus sillas quedarán libres.'"
+  textoConfirmar="Cancelar reserva"
+  textoCancelar="Volver"
+  [peligro]="true"
+  (confirmar)="cancelarReserva()"
+  (cancelar)="reservaPorCancelar.set(null)" />

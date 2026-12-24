@@ -1,0 +1,37 @@
+@if (totalPaginas > 1) {
+  <nav class="paginador" aria-label="Paginación">
+    <button
+      type="button"
+      class="paginador-btn"
+      [disabled]="paginaActual === 1"
+      (click)="ir(paginaActual - 1)"
+      aria-label="Página anterior">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+    </button>
+
+    @for (numero of numeros; track $index) {
+      @if (numero === '...') {
+        <span class="paginador-puntos" aria-hidden="true">…</span>
+      } @else {
+        <button
+          type="button"
+          class="paginador-btn"
+          [class.is-activa]="numero === paginaActual"
+          [attr.aria-current]="numero === paginaActual ? 'page' : null"
+          [attr.aria-label]="'Página ' + numero"
+          (click)="ir(numero)">
+          {{ numero }}
+        </button>
+      }
+    }
+
+    <button
+      type="button"
+      class="paginador-btn"
+      [disabled]="paginaActual === totalPaginas"
+      (click)="ir(paginaActual + 1)"
+      aria-label="Página siguiente">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+  </nav>
+}

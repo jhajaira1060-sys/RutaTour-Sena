@@ -1,0 +1,100 @@
+<section class="users-page">
+  <a class="detalle-volver" routerLink="..">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Volver a la cuadrícula
+  </a>
+
+  @if (cargando() && !conductor()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando conductor..." />
+  } @else if (errorCarga() && !conductor()) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (conductor(); as c) {
+    @if (errorAccion()) {
+      <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+    }
+
+    <article class="users-card detalle-principal">
+      <div class="detalle-icono">{{ iniciales(c) }}</div>
+
+      <div class="detalle-info">
+        <div class="detalle-titulo">
+          <h1>{{ c.nombre_completo }}</h1>
+          <span class="status-pill" [class.is-off]="suspendido(c)">{{ suspendido(c) ? 'suspendido' : 'activo' }}</span>
+        </div>
+
+        <dl class="detalle-datos">
+          <div><dt>Documento</dt><dd>{{ c.tipo_documento }} {{ c.numero_documento }}</dd></div>
+          <div><dt>Correo</dt><dd>{{ c.correo }}</dd></div>
+          <div><dt>Teléfono</dt><dd>{{ c.telefono || '-' }}</dd></div>
+          <div><dt>Licencia</dt><dd>{{ c.licencia || '-' }}</dd></div>
+          <div>
+            <dt>Licencia (PDF)</dt>
+            <dd>
+              @if (urlLicencia(c); as url) {
+                <a [href]="url" target="_blank" rel="noopener">Ver licencia (PDF)</a>
+              } @else {
+                Sin licencia cargada
+              }
+            </dd>
+          </div>
+          <div><dt>Bus asignado</dt><dd>{{ busDe()[c.id] || 'Sin bus' }}</dd></div>
+        </dl>
+
+        <div class="detalle-acciones">
+          <button type="button" class="users-btn-primary" (click)="formAbierto = true">Editar</button>
+          <button type="button" class="users-btn-secondary" (click)="busAbierto = true">Asignar bus</button>
+          <button type="button" class="users-btn-secondary" (click)="alternarSuspension(c)">
+            {{ suspendido(c) ? 'Reactivar' : 'Suspender' }}
+          </button>
+          <button type="button" class="users-btn-danger" (click)="confirmarEliminar = true">Eliminar</button>
+        </div>
+      </div>
+    </article>
+
+    <section class="users-card detalle-seccion">
+      <h2>Viajes por realizar ({{ viajesDe(c).length }})</h2>
+      <p class="detalle-nota">El conductor hereda los viajes programados del bus que tiene asignado.</p>
+      @if (viajesDe(c).length) {
+        <ul class="detalle-viajes">
+          @for (viaje of viajesDe(c); track viaje.id) {
+            <li>
+              <strong>{{ formatearDia(viaje.fecha) }} · {{ viaje.hora }}</strong>
+              <span>{{ viaje.paquete || 'Viaje' }}</span>
+              <small>{{ etiquetaEstadoViaje(viaje.estado) }}</small>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="detalle-vacio">No tiene viajes pendientes.</p>
+      }
+    </section>
+
+    @if (formAbierto) {
+      <app-conductor-form [conductor]="c" (guardado)="alGuardar()" (cerrar)="formAbierto = false" />
+    }
+
+    @if (busAbierto) {
+      <app-conductor-bus
+        [conductor]="c"
+        [buses]="buses()"
+        [asignaciones]="asignaciones()"
+        (guardado)="alGuardar()"
+        (cerrar)="busAbierto = false" />
+    }
+
+    <app-confirmar-dialogo
+      [abierto]="confirmarEliminar"
+      titulo="Eliminar conductor"
+      [mensaje]="'¿Eliminar al conductor ' + c.nombre_completo + '? Esta acción no se puede deshacer.'"
+      textoConfirmar="Eliminar"
+      [peligro]="true"
+      (confirmar)="eliminar(c)"
+      (cancelar)="confirmarEliminar = false" />
+  } @else {
+    <app-estado-vacio tipo="vacio" mensaje="No se encontró el conductor.">
+      <a class="users-btn-secondary" routerLink="..">Volver a la cuadrícula</a>
+    </app-estado-vacio>
+  }
+</section>

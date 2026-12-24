@@ -1,0 +1,105 @@
+/* Colores del tipo de novedad (la base .status-pill viene de admin-list.css). */
+.status-pill.is-accidente {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-pill.is-imprevisto {
+  background: #fff4e5;
+  color: #c2410c;
+}
+
+.status-pill.is-otro {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.reporte-detalle {
+  max-width: 28rem;
+  color: #374151;
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+/* RUT-86: incidente grave (accidente) sin atender. */
+.users-table tbody tr.reporte-grave {
+  box-shadow: inset 3px 0 0 #b91c1c;
+}
+
+/* Sigue siendo una celda de tabla (con display: flex perdía el alto de la fila y su línea inferior). */
+.reporte-acciones {
+  white-space: nowrap;
+}
+
+.reporte-acciones button + button {
+  margin-left: 0.4rem;
+}
+
+.reporte-aviso-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--rt-radio);
+  background: #fef2f2;
+  color: var(--rt-peligro);
+  font-size: 0.85rem;
+}
+
+.reporte-filtro-agencia {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 20rem;
+  margin-bottom: 0.8rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.reporte-filtro-agencia select {
+  padding: 0.6rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 0.5rem;
+  background: var(--rt-superficie);
+  color: var(--rt-tinta);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.reporte-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.8rem 1.2rem;
+  margin: 0 0 1rem;
+}
+
+.reporte-datos dt {
+  color: var(--rt-texto-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.reporte-datos dd {
+  margin: 0.2rem 0 0;
+  color: var(--rt-tinta);
+  word-break: break-word;
+}
+
+.reporte-datos-ancho {
+  grid-column: 1 / -1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

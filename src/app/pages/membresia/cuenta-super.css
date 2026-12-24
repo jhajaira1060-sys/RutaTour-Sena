@@ -1,0 +1,49 @@
+.cs-aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: var(--rt-verde-700);
+  font-size: 0.9rem;
+}
+
+.cs-form {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 420px;
+  padding: 1rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cs-form label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cs-form input,
+.cs-form select {
+  width: 100%;
+  padding: 0.62rem 0.7rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--rt-tinta);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.cs-form select {
+  cursor: pointer;
+}
+
+.cs-form button {
+  justify-self: start;
+  margin-top: 0.25rem;
+}

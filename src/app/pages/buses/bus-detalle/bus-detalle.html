@@ -1,0 +1,72 @@
+<section class="users-page">
+  <a class="detalle-volver" routerLink="..">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Volver a la cuadrícula
+  </a>
+
+  @if (cargando() && !bus()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando bus..." />
+  } @else if (errorCarga() && !bus()) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (bus(); as b) {
+    @if (errorAccion()) {
+      <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+    }
+
+    <article class="users-card detalle-principal">
+      <div class="detalle-icono">
+        <span class="material-symbols-outlined" aria-hidden="true">directions_bus</span>
+      </div>
+
+      <div class="detalle-info">
+        <div class="detalle-titulo">
+          <h1>{{ b.placa }}</h1>
+          <span class="status-pill" [class.is-off]="!esActivo(b)">{{ b.estado }}</span>
+        </div>
+
+        <dl class="detalle-datos">
+          <div><dt>Marca</dt><dd>{{ b.marca || '-' }}</dd></div>
+          <div><dt>Modelo</dt><dd>{{ b.modelo || '-' }}</dd></div>
+          <div><dt>Tipo de bus</dt><dd>{{ nombresTipo()[b.tipo_bus_id] || '-' }}</dd></div>
+          <div><dt>Cantidad de asientos</dt><dd>{{ capacidadBus(b) ?? '-' }}</dd></div>
+          <div><dt>Agencia</dt><dd>{{ nombreAgencia(b) }}</dd></div>
+          <div><dt>Registrado</dt><dd>{{ formatearDia(b.fecha_registro) }}</dd></div>
+        </dl>
+
+        <div class="detalle-acciones">
+          <button type="button" class="users-btn-primary" (click)="formAbierto = true">Editar</button>
+          <button type="button" class="users-btn-danger" (click)="confirmarEliminar = true">Eliminar</button>
+        </div>
+      </div>
+    </article>
+
+    <section class="users-card detalle-seccion">
+      <h2>Viajes del bus</h2>
+      <app-bus-viajes [bus]="b" [paquetes]="paquetes()" />
+    </section>
+
+    @if (formAbierto) {
+      <app-bus-form
+        [bus]="b"
+        [agencias]="agencias()"
+        [tiposBus]="tiposBus()"
+        (guardado)="alGuardar()"
+        (cerrar)="formAbierto = false" />
+    }
+
+    <app-confirmar-dialogo
+      [abierto]="confirmarEliminar"
+      titulo="Eliminar bus"
+      [mensaje]="'¿Eliminar el bus con placa ' + b.placa + '? Esta acción no se puede deshacer.'"
+      textoConfirmar="Eliminar"
+      [peligro]="true"
+      (confirmar)="eliminar(b)"
+      (cancelar)="confirmarEliminar = false" />
+  } @else {
+    <app-estado-vacio tipo="vacio" mensaje="No se encontró el bus.">
+      <a class="users-btn-secondary" routerLink="..">Volver a la cuadrícula</a>
+    </app-estado-vacio>
+  }
+</section>

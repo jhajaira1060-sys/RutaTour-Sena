@@ -1,0 +1,427 @@
+/* Landing pública. Dirección visual: panel de señal vial con el verde de marca
+   (borde blanco interior). Solo usa la paleta del proyecto: verdes, tinta, blanco y el gris del login. */
+
+.lp {
+  /* Verde oscuro de la paleta: con texto blanco da 5.02:1 (el verde claro del login da 2.28:1). */
+  --senal: var(--rt-verde-700, #15803d);
+  /* Verde para texto y botones sobre blanco o sobre el gris del login (5.02:1 y 4.56:1). */
+  --senal-texto: var(--rt-verde-700, #15803d);
+  /* Asientos vendidos: el mismo verde, más oscuro, para que se distingan del fondo del hero. */
+  --senal-oscuro: color-mix(in srgb, var(--rt-verde-700, #15803d) 65%, #000);
+  --senal-hover: color-mix(in srgb, var(--rt-verde-700, #15803d) 85%, #000);
+  --marca: var(--rt-verde-600, #16a34a);
+  /* El gris del fondo del login (login.css, .login-page). Allí es un valor suelto, no una variable. */
+  --gris-login: #f3f4f6;
+  --tinta: var(--rt-tinta, #1c2430);
+  --texto: #414c58;
+  --papel: var(--rt-fondo, #f4f7f5);
+  --linea: #dbe4de;
+  --ancho: 1160px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  background: #fff;
+  color: var(--tinta);
+  font-family: 'Poppins', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.lp :where(a) {
+  color: inherit;
+}
+
+.lp :focus-visible {
+  outline: 3px solid var(--senal-texto);
+  outline-offset: 3px;
+}
+
+/* Sobre el verde (hero y paquete destacado) el foco va en blanco para que se vea. */
+.lp .hero :focus-visible,
+.lp .plan-destacado :focus-visible {
+  outline-color: #fff;
+}
+
+.titulo {
+  font-family: 'Overpass', 'Poppins', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+
+/* ---------- Cabecera ---------- */
+
+.cabecera {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+  margin: 0 auto;
+  max-width: var(--ancho);
+  padding: 18px 24px;
+}
+
+.marca {
+  align-items: center;
+  display: flex;
+  font-family: 'Overpass', 'Poppins', Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.marca img {
+  height: 36px;
+  object-fit: contain;
+  width: 36px;
+}
+
+.menu {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+}
+
+.menu a {
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.entrar {
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  text-decoration: none;
+}
+
+.entrar:hover {
+  background: var(--tinta);
+  color: #fff;
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  display: inline-block;
+  font-weight: 600;
+  padding: 13px 22px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Botón principal: verde con texto blanco (5.02:1). */
+.boton-vial {
+  background: var(--senal);
+  color: #fff;
+}
+
+.boton-vial:hover {
+  background: var(--senal-hover);
+}
+
+/* En el hero el fondo ya es verde: el botón se invierte (blanco con texto verde, 5.02:1). */
+.hero .boton-vial {
+  background: #fff;
+  color: var(--senal-texto);
+}
+
+.hero .boton-vial:hover {
+  background: var(--rt-verde-50, #f0fdf4);
+}
+
+.boton-linea {
+  border-color: #fff;
+  color: #fff;
+}
+
+.boton-linea:hover {
+  background: #fff;
+  color: var(--senal-texto);
+}
+
+/* ---------- Hero: un panel de señal vial ---------- */
+
+.hero {
+  align-items: center;
+  background: var(--senal);
+  border-radius: 28px;
+  color: #fff;
+  display: grid;
+  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  margin: 8px auto 0;
+  max-width: calc(var(--ancho) + 48px);
+  padding: 72px 64px;
+  position: relative;
+  width: calc(100% - 32px);
+}
+
+/* El borde blanco interior de las señales informativas. */
+.hero::before {
+  border: 3px solid #fff;
+  border-radius: 20px;
+  content: '';
+  inset: 10px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.4rem);
+  font-weight: 900;
+  line-height: 0.98;
+}
+
+.hero-bajada {
+  font-size: 1.1rem;
+  margin-top: 24px;
+  max-width: 34rem;
+}
+
+.hero-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.hero-nota {
+  color: #f0fdf4;
+  font-size: 0.92rem;
+  margin-top: 18px;
+}
+
+/* ---------- Demostración del mapa de asientos ---------- */
+
+.demo {
+  min-width: 0;
+}
+
+.demo-rotulo {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+  gap: 4px 16px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.demo-rotulo strong {
+  font-family: 'Overpass', 'Poppins', Arial, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.bus {
+  border: 3px solid #fff;
+  border-radius: 18px 40px 40px 18px;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+}
+
+.bus-asientos {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: auto auto 12px auto auto;
+  min-width: 0;
+}
+
+.bus-frente {
+  align-items: flex-end;
+  border-left: 3px solid rgba(255, 255, 255, 0.55);
+  display: flex;
+  padding: 0 2px 6px 10px;
+}
+
+.bus-timon {
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  height: 22px;
+  width: 22px;
+}
+
+.asiento {
+  aspect-ratio: 1;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 6px 9px 9px 6px;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: clamp(0.55rem, 1.05vw, 0.8rem);
+  font-weight: 600;
+  line-height: 1;
+  padding: 0;
+}
+
+.asiento:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.asiento.vendido {
+  animation: vender 0.3s ease-out both;
+  animation-delay: calc(400ms + var(--orden, 0) * 40ms);
+  background: var(--senal-oscuro);
+  border-color: var(--senal-oscuro);
+  color: #d9f7e4;
+  cursor: not-allowed;
+}
+
+.asiento.suyo {
+  background: #fff;
+  border-color: #fff;
+  color: var(--senal-texto);
+}
+
+/* Un solo movimiento al cargar: el bus se va llenando. */
+@keyframes vender {
+  from {
+    background: transparent;
+    border-color: #fff;
+    color: #fff;
+  }
+}
+
+.demo-aviso {
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-top: 14px;
+  min-height: 3.1em;
+}
+
+.demo-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  gap: 6px 20px;
+}
+
+.demo-leyenda li {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.muestra {
+  border: 2px solid #fff;
+  border-radius: 4px;
+  height: 14px;
+  width: 14px;
+}
+
+.muestra-vendido {
+  background: var(--senal-oscuro);
+  border-color: var(--senal-oscuro);
+}
+
+.muestra-suyo {
+  background: #fff;
+  border-color: #fff;
+}
+
+/* ---------- Pantallas medianas y pequeñas ---------- */
+
+@media (max-width: 980px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 56px 40px;
+  }
+
+  .asiento {
+    font-size: clamp(0.55rem, 2vw, 0.85rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .menu {
+    display: none;
+  }
+
+  .entrar {
+    margin-left: auto;
+  }
+
+  .hero {
+    border-radius: 22px;
+    gap: 36px;
+    padding: 44px 26px 36px;
+  }
+
+  .hero::before {
+    border-radius: 15px;
+    border-width: 2px;
+    inset: 8px;
+  }
+
+  .bus {
+    border-radius: 12px 24px 24px 12px;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .bus-asientos {
+    gap: 3px;
+    grid-template-rows: auto auto 8px auto auto;
+  }
+
+  .bus-frente {
+    padding: 0 0 4px 5px;
+  }
+
+  .bus-timon {
+    height: 14px;
+    width: 14px;
+  }
+
+  .asiento {
+    border-radius: 4px;
+    border-width: 1.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asiento.vendido {
+    animation: none;
+  }
+}
+
+/* ---------- Movimiento: respuesta al tocar (menos de 300 ms, ease-out) ---------- */
+
+.boton,
+.entrar {
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.boton:active,
+.entrar:active {
+  transform: scale(0.97);
+}
+
+.asiento {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.asiento:active {
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton,
+  .entrar,
+  .asiento {
+    transition: none;
+  }
+}

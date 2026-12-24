@@ -1,0 +1,68 @@
+<p class="viajes-hint">El conductor asignado a este bus verá estas salidas en la app. Un bus solo hace un viaje por día.</p>
+
+@if (error) {
+  <p class="viajes-error" role="alert">{{ error }}</p>
+}
+
+@if (cargando) {
+  <p class="viajes-vacio">Cargando viajes...</p>
+} @else {
+  <ul class="viajes-lista">
+    @for (viaje of viajes; track viaje.id) {
+      <li>
+        <div>
+          <strong>{{ formatearDia(viaje.fecha) }} · {{ viaje.hora }}</strong>
+          <span>{{ viaje.paquete }}</span>
+          <small>{{ etiquetaEstadoViaje(viaje.estado) }}</small>
+        </div>
+        @if (viaje.estado === 'PROGRAMADO') {
+          <button type="button" class="icon-btn icon-btn-danger" (click)="viajeAEliminar = viaje" aria-label="Eliminar viaje">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16" /><path d="M9 7V5h6v2" /><path d="M8 7l1 13h6l1-13" /></svg>
+          </button>
+        }
+      </li>
+    } @empty {
+      <li class="viajes-vacio">Este bus no tiene viajes programados.</li>
+    }
+  </ul>
+}
+
+@if (!busActivo) {
+  <p class="viajes-hint">Este bus está en «{{ bus.estado }}». Cámbialo a Activo para programarle viajes.</p>
+} @else if (!paquetesDelBus.length) {
+  <p class="viajes-hint">Tu agencia no tiene paquetes activos. Crea o activa un paquete en la página Paquetes.</p>
+} @else {
+  <form class="viajes-form" (ngSubmit)="guardarViaje()">
+    <label>
+      Paquete (activo)
+      <select name="paquete_id" [(ngModel)]="formViaje.paquete_id" required>
+        <option [ngValue]="null" disabled>Selecciona un paquete</option>
+        @for (paquete of paquetesDelBus; track paquete.id) {
+          <option [ngValue]="paquete.id">{{ paquete.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Fecha de salida
+      <input type="date" name="fecha" [(ngModel)]="formViaje.fecha" [min]="hoy" required />
+    </label>
+    <label>
+      Hora de salida
+      <input type="time" name="hora" [(ngModel)]="formViaje.hora" required />
+    </label>
+    <button type="submit" class="users-btn-primary" [disabled]="guardando">
+      {{ guardando ? 'Guardando...' : 'Programar viaje' }}
+    </button>
+  </form>
+}
+
+@if (viajeAEliminar) {
+  <app-confirmar-dialogo
+    [abierto]="true"
+    titulo="Eliminar viaje"
+    [mensaje]="'¿Eliminar la salida del ' + viajeAEliminar.fecha + ' a las ' + viajeAEliminar.hora + '?'"
+    textoConfirmar="Eliminar"
+    [peligro]="true"
+    (confirmar)="eliminarViaje()"
+    (cancelar)="viajeAEliminar = null" />
+}

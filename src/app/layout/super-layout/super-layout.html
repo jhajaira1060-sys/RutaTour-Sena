@@ -1,0 +1,14 @@
+<div class="shell flex h-screen w-full">
+  <app-sidebar-super [currentUser]="currentUser" [abierto]="menuAbierto" (cerrar)="cerrarMenu()" />
+
+  @if (menuAbierto) {
+    <div class="menu-fondo" (click)="cerrarMenu()" aria-hidden="true"></div>
+  }
+
+  <section class="flex min-w-0 flex-1 flex-col">
+    <app-topbar (menuClick)="abrirMenu()" />
+    <main appPanelEntrance class="main-content flex-1 overflow-y-auto py-8 pr-8">
+      <router-outlet />
+    </main>
+  </section>
+</div>

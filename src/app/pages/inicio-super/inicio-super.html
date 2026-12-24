@@ -1,0 +1,23 @@
+<div class="dash-container">
+  <div>
+    <h1 class="dash-title">Hola{{ userName ? ', ' + userName : '' }}</h1>
+    <p class="dash-subtitle">Resumen de toda la plataforma hoy, {{ today }}.</p>
+  </div>
+
+  <div class="dash-stats-grid">
+    @if (cargando) {
+      <div class="dash-card dash-span">
+        <p class="dash-empty">Cargando datos del servidor...</p>
+      </div>
+    } @else {
+      @for (stat of stats; track stat.label) {
+        <div class="dash-card">
+          <p class="dash-label">{{ stat.label }}</p>
+          <p class="dash-value">{{ stat.value }}</p>
+        </div>
+      }
+    }
+  </div>
+
+  <app-tabla-agencias [agencias]="agencias" [cargando]="cargandoAgencias" [error]="errorAgencias" />
+</div>

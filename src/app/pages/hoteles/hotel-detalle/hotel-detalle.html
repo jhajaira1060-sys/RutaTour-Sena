@@ -1,0 +1,65 @@
+<section class="users-page">
+  <a class="detalle-volver" routerLink="..">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Volver a la cuadrícula
+  </a>
+
+  @if (cargando() && !hotel()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando hotel..." />
+  } @else if (errorCarga() && !hotel()) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (hotel(); as h) {
+    @if (errorAccion()) {
+      <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+    }
+
+    <article class="users-card detalle-principal">
+      <div class="detalle-icono">
+        @if (foto(h) && !fotoFallida) {
+          <img [src]="foto(h)" [alt]="h.nombre" (error)="fotoFallida = true" />
+        } @else {
+          <span class="material-symbols-outlined" aria-hidden="true">hotel</span>
+        }
+      </div>
+
+      <div class="detalle-info">
+        <div class="detalle-titulo">
+          <h1>{{ h.nombre }}</h1>
+        </div>
+
+        <dl class="detalle-datos">
+          <div><dt>Destino</dt><dd>{{ nombresDestino()[h.destino_id] || 'Destino no encontrado' }}</dd></div>
+          <div><dt>Dirección</dt><dd>{{ h.direccion || '-' }}</dd></div>
+          <div><dt>Celular</dt><dd>{{ h.telefono || '-' }}</dd></div>
+          <div><dt>Teléfono fijo</dt><dd>{{ h.telefono_fijo || '-' }}</dd></div>
+        </dl>
+
+        <p class="detalle-texto">{{ h.descripcion || 'Sin descripción' }}</p>
+
+        <div class="detalle-acciones">
+          <button type="button" class="users-btn-primary" (click)="formAbierto = true">Editar</button>
+          <button type="button" class="users-btn-danger" (click)="confirmarEliminar = true">Eliminar</button>
+        </div>
+      </div>
+    </article>
+
+    @if (formAbierto) {
+      <app-hotel-form [hotel]="h" [destinosDisponibles]="destinos()" (guardado)="alGuardar()" (cerrar)="formAbierto = false" />
+    }
+
+    <app-confirmar-dialogo
+      [abierto]="confirmarEliminar"
+      titulo="Eliminar hotel"
+      [mensaje]="'¿Eliminar el hotel ' + h.nombre + '? Esta acción no se puede deshacer.'"
+      textoConfirmar="Eliminar"
+      [peligro]="true"
+      (confirmar)="eliminar(h)"
+      (cancelar)="confirmarEliminar = false" />
+  } @else {
+    <app-estado-vacio tipo="vacio" mensaje="No se encontró el hotel.">
+      <a class="users-btn-secondary" routerLink="..">Volver a la cuadrícula</a>
+    </app-estado-vacio>
+  }
+</section>

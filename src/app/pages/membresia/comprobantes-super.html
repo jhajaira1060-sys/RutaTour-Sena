@@ -1,0 +1,113 @@
+<section class="users-page">
+  <app-page-header titulo="Comprobantes de planes" descripcion="Revisa la foto que envió cada agencia y aprueba o rechaza el pago." />
+
+  @if (aviso()) {
+    <p class="mp-ok" role="status">{{ aviso() }}</p>
+  }
+
+  @if (errorCarga()) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="cargar()">Reintentar</button>
+    </app-estado-vacio>
+  }
+  @if (cargando() && !store.solicitudes().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando comprobantes…" />
+  } @else if (!store.solicitudes().length && !errorCarga()) {
+    <app-estado-vacio tipo="vacio" mensaje="Todavía no llega ningún comprobante." />
+  } @else {
+    <app-filtro-chips [opciones]="opciones()" [valor]="filtro()" (cambiar)="cambiarFiltro($event)" />
+
+    @if (!visibles().length) {
+      <app-estado-vacio tipo="vacio" mensaje="No hay comprobantes en este estado." />
+    } @else {
+      <div class="users-card">
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Agencia</th>
+                <th>Plan</th>
+                <th>Precio</th>
+                <th>Enviado</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (solicitud of visibles(); track solicitud.id) {
+                <tr>
+                  <td>
+                    <p class="user-name">{{ solicitud.agencia }}</p>
+                  </td>
+                  <td>
+                    <p class="user-name">{{ solicitud.planNombre }}</p>
+                    <p class="user-email">{{ periodo(solicitud) }}</p>
+                  </td>
+                  <td class="user-meta">{{ precio(solicitud) }}</td>
+                  <td class="user-meta">{{ enviada(solicitud.creadaEn) }}</td>
+                  <td>
+                    <span class="status-pill" [class]="'status-pill is-' + solicitud.estado">{{ solicitud.estado }}</span>
+                  </td>
+                  <td>
+                    <button type="button" class="users-btn-secondary" (click)="ver(solicitud)">Ver</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</section>
+
+@if (abierta(); as solicitud) {
+  <div class="users-modal-overlay" (click)="cerrar()">
+    <div class="users-modal users-modal-wide" (click)="$event.stopPropagation()">
+      <h2>{{ solicitud.agencia }}</h2>
+      @if (errorRevision()) {
+        <p role="alert">{{ errorRevision() }}</p>
+      }
+      <div class="users-modal-body">
+        <dl class="mp-datos">
+          <div><dt>Plan</dt><dd>{{ solicitud.planNombre }}</dd></div>
+          <div><dt>Descripción</dt><dd>{{ solicitud.planDescripcion }}</dd></div>
+          <div><dt>Periodo</dt><dd>{{ periodo(solicitud) }}</dd></div>
+          <div><dt>Precio</dt><dd>{{ precio(solicitud) }}</dd></div>
+          <div><dt>Estado</dt><dd><span class="status-pill" [class]="'status-pill is-' + solicitud.estado">{{ solicitud.estado }}</span></dd></div>
+          @if (solicitud.estado === 'aprobado') {
+            <div><dt>Inicio</dt><dd>{{ fecha(solicitud.iniciaEl) }}</dd></div>
+            <div><dt>Vencimiento</dt><dd>{{ fecha(solicitud.venceEl) }}</dd></div>
+          }
+          @if (solicitud.estado === 'rechazado' && solicitud.motivo) {
+            <div><dt>Motivo</dt><dd>{{ solicitud.motivo }}</dd></div>
+          }
+        </dl>
+
+        <h3 class="mp-subtitulo">Comprobante</h3>
+        <a class="mp-link" [href]="solicitud.comprobante" target="_blank" rel="noopener">
+          <img class="mp-comprobante" [src]="solicitud.comprobante" alt="Foto del comprobante de {{ solicitud.agencia }}" />
+        </a>
+
+        @if (rechazando()) {
+          <label class="mp-motivo">
+            Motivo del rechazo
+            <textarea name="motivo" rows="3" maxlength="255" [(ngModel)]="motivo" placeholder="Explica por qué se rechaza el pago"></textarea>
+          </label>
+        }
+      </div>
+
+      <div class="users-modal-actions">
+        <button type="button" class="users-btn-secondary" (click)="cerrar()">Cerrar</button>
+        @if (solicitud.estado === 'validando' && !rechazando()) {
+          <button type="button" class="users-btn-danger" (click)="rechazando.set(true)">Rechazar</button>
+          <button type="button" class="users-btn-primary" [disabled]="revisando()" (click)="aprobar()">Aprobar</button>
+        }
+        @if (rechazando()) {
+          <button type="button" class="users-btn-secondary" (click)="rechazando.set(false); motivo = ''">Cancelar</button>
+          <button type="button" class="users-btn-danger" [disabled]="revisando() || !motivo.trim()" (click)="rechazar()">Confirmar rechazo</button>
+        }
+      </div>
+    </div>
+  </div>
+}

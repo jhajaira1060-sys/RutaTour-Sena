@@ -1,0 +1,16 @@
+.aviso-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--rt-radio);
+  background: #fef2f2;
+  color: var(--rt-peligro);
+  font-size: 0.85rem;
+}
+
+.header-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}

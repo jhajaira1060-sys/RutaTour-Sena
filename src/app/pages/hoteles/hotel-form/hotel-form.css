@@ -1,0 +1,58 @@
+.campo-destino {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo-destino-etiqueta {
+  color: #6b7280;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.campo-destino-lista {
+  max-height: 210px;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  list-style: none;
+}
+
+.campo-destino-lista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  color: #1f2937;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.campo-destino-lista li small {
+  color: var(--rt-texto-suave);
+  font-size: 0.74rem;
+}
+
+.campo-destino-lista li.is-activo,
+.campo-destino-lista li:hover {
+  background: var(--rt-verde-50);
+}
+
+.campo-destino-lista li.is-elegido strong {
+  color: var(--rt-verde-700);
+}
+
+.campo-destino-lista li.campo-destino-vacio {
+  color: var(--rt-texto-suave);
+  cursor: default;
+}
+
+.campo-destino-lista li.campo-destino-vacio:hover {
+  background: transparent;
+}

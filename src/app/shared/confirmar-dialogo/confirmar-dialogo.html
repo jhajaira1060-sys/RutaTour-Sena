@@ -1,0 +1,24 @@
+@if (abierto) {
+  <div class="users-modal-overlay" (click)="cancelar.emit()">
+    <div
+      class="users-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dialogo-titulo"
+      aria-describedby="dialogo-mensaje"
+      (click)="$event.stopPropagation()">
+      <h2 id="dialogo-titulo">{{ titulo }}</h2>
+      <p class="users-modal-text" id="dialogo-mensaje">{{ mensaje }}</p>
+      <div class="users-modal-actions">
+        <button type="button" class="users-btn-secondary" (click)="cancelar.emit()">{{ textoCancelar }}</button>
+        <button
+          type="button"
+          [class.users-btn-danger]="peligro"
+          [class.users-btn-primary]="!peligro"
+          (click)="confirmar.emit()">
+          {{ textoConfirmar }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

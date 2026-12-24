@@ -1,0 +1,43 @@
+<section class="users-page">
+  <app-page-header titulo="Conductores" descripcion="Gestiona los conductores registrados como usuarios de la plataforma.">
+    <button type="button" class="users-create" (click)="formAbierto = true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Crear conductor
+    </button>
+  </app-page-header>
+
+  @if (errorAccion()) {
+    <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando conductores..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!todos().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay conductores registrados." />
+  } @else if (!filtrados().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay conductores que coincidan con tu búsqueda." />
+  } @else {
+    <div class="cards-grid">
+      @for (conductor of deLaPagina(); track conductor.id) {
+        <app-tarjeta-registro
+          [titulo]="conductor.nombre_completo"
+          [dato]="dato(conductor)"
+          [iniciales]="iniciales(conductor)"
+          [imagen]="conductor.foto_url ?? null"
+          [estado]="estado(conductor)"
+          [estadoOk]="esActivo(conductor)"
+          [enlace]="[conductor.id]" />
+      }
+    </div>
+    <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+    <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} conductores</p>
+  }
+</section>
+
+@if (formAbierto) {
+  <app-conductor-form [conductor]="null" (guardado)="alGuardar()" (cerrar)="formAbierto = false" />
+}

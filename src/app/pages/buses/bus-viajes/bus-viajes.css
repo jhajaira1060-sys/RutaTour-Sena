@@ -1,0 +1,73 @@
+.viajes-hint {
+  margin: 0 0 0.8rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.85rem;
+}
+
+.viajes-error {
+  margin: 0 0 0.8rem;
+  color: var(--rt-peligro);
+  font-size: 0.85rem;
+}
+
+.viajes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.viajes-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 10px;
+}
+
+.viajes-lista li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.875rem;
+}
+
+.viajes-lista small,
+.viajes-vacio {
+  color: var(--rt-texto-suave);
+}
+
+.viajes-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.8rem;
+  align-items: end;
+}
+
+.viajes-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.viajes-form input,
+.viajes-form select {
+  padding: 0.6rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 0.5rem;
+  background: var(--rt-superficie);
+  color: var(--rt-tinta);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}

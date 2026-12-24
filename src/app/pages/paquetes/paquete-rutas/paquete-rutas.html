@@ -1,0 +1,80 @@
+<div class="users-modal-overlay" (click)="cerrarModalRutas()">
+  <div class="users-modal destinos-modal" (click)="$event.stopPropagation()">
+    <h2>Destinos de {{ paquete.nombre }}</h2>
+    <p class="users-modal-hint">Marca los destinos que incluye el paquete. Puedes buscar por nombre o departamento.</p>
+
+    @if (error) {
+      <p class="users-modal-error">{{ error }}</p>
+    }
+
+    <div class="destinos-barra">
+      <input
+        type="search"
+        class="destinos-buscar"
+        placeholder="Buscar destino..."
+        aria-label="Buscar destino"
+        [value]="busqueda"
+        (input)="busqueda = $any($event.target).value" />
+
+      <div class="destinos-acciones">
+        <span class="destinos-contador">
+          <strong>{{ destinosSeleccionados.length }}</strong> de {{ destinos.length }} seleccionados
+        </span>
+        <button
+          type="button"
+          class="destinos-chip"
+          [class.is-activo]="soloSeleccionados"
+          (click)="soloSeleccionados = !soloSeleccionados">
+          Solo seleccionados
+        </button>
+        <button type="button" class="destinos-chip" (click)="seleccionarVisibles()" [disabled]="!destinosFiltrados.length">
+          Marcar visibles
+        </button>
+        <button type="button" class="destinos-chip" (click)="limpiarSeleccion()" [disabled]="!destinosSeleccionados.length">
+          Limpiar
+        </button>
+      </div>
+    </div>
+
+    <div class="destinos-lista">
+      @for (destino of destinosFiltrados; track destino.id) {
+        <label class="destino-modal-card" [class.is-selected]="destinoMarcado(destino.id)">
+          <input
+            type="checkbox"
+            [checked]="destinoMarcado(destino.id)"
+            (change)="alternarDestino(destino.id, $any($event.target).checked)" />
+          @if (imagenDestino(destino)) {
+            <img [src]="imagenDestino(destino)" [alt]="destino.nombre" loading="lazy" />
+          } @else {
+            <span class="destino-modal-vacio material-symbols-outlined" aria-hidden="true">landscape</span>
+          }
+          <span class="destino-modal-info">
+            <strong>{{ destino.nombre }}</strong>
+            @if (destino.departamento) {
+              <small class="destino-modal-depto">{{ destino.departamento }}</small>
+            }
+            <span class="destino-modal-desc" [class.is-abierta]="estaExpandido(destino.id)">
+              {{ destino.descripcion || 'Sin descripción' }}
+            </span>
+            @if (descripcionLarga(destino)) {
+              <button type="button" class="destino-modal-mas" (click)="alternarExpandido(destino.id, $event)">
+                {{ estaExpandido(destino.id) ? 'Ver menos' : 'Ver más' }}
+              </button>
+            }
+          </span>
+        </label>
+      } @empty {
+        <p class="destinos-vacio">
+          {{ destinos.length ? 'Ningún destino coincide con tu búsqueda.' : 'No hay destinos creados.' }}
+        </p>
+      }
+    </div>
+
+    <div class="users-modal-actions">
+      <button type="button" class="users-btn-secondary" (click)="cerrarModalRutas()">Cerrar</button>
+      <button type="button" class="users-btn-primary" (click)="guardarDestinos()" [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : 'Guardar destinos' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<section class="users-page">
+  <app-page-header titulo="Novedad reportada" descripcion="Detalle de la novedad y del viaje asociado.">
+    <a class="users-btn-secondary" routerLink="/admin/notificaciones">Volver a notificaciones</a>
+  </app-page-header>
+
+  @if (cargando()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando novedad..." />
+  } @else if (error()) {
+    <app-estado-vacio tipo="error" [mensaje]="error()" />
+  } @else if (novedad(); as n) {
+    <div class="users-card" style="padding: 20px">
+      <h3>{{ n.tipo }}</h3>
+      <p>{{ n.detalle }}</p>
+      <p>
+        <small>{{ formatearFecha(n.fecha) }} · {{ n.resuelta ? 'Resuelta' : 'Pendiente' }}</small>
+      </p>
+
+      <h4>Viaje asociado</h4>
+      <dl>
+        <dt>Paquete</dt>
+        <dd>{{ viaje()?.paquete ?? n.paquete ?? '-' }}</dd>
+        <dt>Bus</dt>
+        <dd>{{ viaje()?.placa ?? n.placa ?? '-' }}</dd>
+        <dt>Conductor</dt>
+        <dd>{{ n.conductor ?? '-' }}</dd>
+        @if (viaje(); as v) {
+          <dt>Salida</dt>
+          <dd>{{ v.fecha }} {{ v.hora }}</dd>
+          <dt>Estado</dt>
+          <dd>
+            <span class="status-pill" [class]="claseEstadoViaje(v.estado)">{{ etiquetaEstadoViaje(v.estado) }}</span>
+          </dd>
+        }
+      </dl>
+    </div>
+  }
+</section>

@@ -1,0 +1,32 @@
+
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>Asignar bus a {{ conductor.nombre_completo }}</h2>
+      <p class="users-modal-hint">Elige un bus de tu agencia. El conductor verá los viajes programados de ese bus; si ya tenía otro bus, se reemplaza.</p>
+
+      @if (error) {
+        <p class="users-modal-error">{{ error }}</p>
+      }
+
+      <label>
+        Bus
+        <select name="busSeleccionado" [(ngModel)]="busSeleccionado">
+          <option [ngValue]="null" disabled>Selecciona un bus</option>
+          @for (bus of buses; track bus.id) {
+            <option [ngValue]="bus.id">{{ bus.placa }} · {{ bus.marca }} {{ bus.modelo }}</option>
+          }
+        </select>
+      </label>
+
+      @if (!buses.length) {
+        <p class="users-modal-error">No hay buses creados para tu agencia.</p>
+      }
+
+      <div class="users-modal-actions">
+        <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+        <button type="button" class="users-btn-primary" (click)="guardarBusConductor()" [disabled]="guardando || busSeleccionado == null">
+          {{ guardando ? 'Guardando...' : 'Guardar bus' }}
+        </button>
+      </div>
+    </div>
+  </div>

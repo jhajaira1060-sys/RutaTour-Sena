@@ -1,0 +1,107 @@
+
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>{{ bus ? 'Editar bus' : 'Nuevo bus' }}</h2>
+
+      @if (error) {
+        <p class="users-modal-error">{{ error }}</p>
+      }
+
+      <form (ngSubmit)="guardarBus()" #busForm="ngForm">
+        <label>
+          Placa
+          <input type="text" name="placa" [(ngModel)]="formBus.placa" required />
+        </label>
+
+        <label>
+          Marca
+          <select name="marca_id" [ngModel]="formBus.marca_id" (ngModelChange)="elegirMarca($event)" required>
+            <option [ngValue]="undefined" disabled>Selecciona una marca</option>
+            @for (marca of marcas; track marca.id) {
+              <option [ngValue]="marca.id">{{ marca.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Modelo
+          <input type="text" name="modelo" [(ngModel)]="formBus.modelo" required />
+        </label>
+
+        <!-- Solo el superadministrador elige la agencia; al admin se la pone el backend. -->
+        @if (esSuper) {
+          <label>
+            Agencia
+            <select name="agencia_id" [(ngModel)]="formBus.agencia_id" required>
+              <option [ngValue]="undefined" disabled>Selecciona una agencia</option>
+              @for (agencia of agencias; track agencia.id) {
+                <option [ngValue]="agencia.id">{{ agencia.nombre }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label>
+          Tipo de bus
+          <select name="tipo_bus_id" [ngModel]="formBus.tipo_bus_id" (ngModelChange)="elegirTipo($event)" required>
+            <option [ngValue]="undefined" disabled>Selecciona un tipo</option>
+            @for (tipo of tiposDeLaAgencia; track tipo.id) {
+              <option [ngValue]="tipo.id">{{ tipo.nombre }}</option>
+            }
+          </select>
+          @if (tipoDeOtraAgencia) {
+            <span class="users-field-hint">El tipo actual es de otra agencia. Elige uno de la tuya para poder asignar sus asientos.</span>
+          }
+        </label>
+
+        <label>
+          Sillas
+          <input type="number" name="sillas" [(ngModel)]="sillas" min="1" max="100" step="1" required />
+          <span class="users-field-hint">Entre 1 y 100. Son las que se reservan en la app; los buses del mismo tipo comparten estas sillas.</span>
+        </label>
+
+        @if (!nuevoTipoAbierto) {
+          <button type="button" class="users-btn-secondary" (click)="abrirNuevoTipo()">+ Nuevo tipo</button>
+        } @else {
+          <!-- Mini formulario del tipo de bus: standalone para no afectar la validación del bus. -->
+          <div class="users-check-list" style="max-height: none">
+            <span class="users-field-hint">Nuevo tipo de bus</span>
+            @if (errorTipo) {
+              <span class="users-field-error">{{ errorTipo }}</span>
+            }
+            <label>
+              Nombre
+              <input type="text" [(ngModel)]="nuevoTipo.nombre" [ngModelOptions]="{ standalone: true }" maxlength="100" placeholder="Ej: Buseta" />
+            </label>
+            <div class="users-modal-actions">
+              <button type="button" class="users-btn-secondary" (click)="nuevoTipoAbierto = false">Cancelar</button>
+              <button type="button" class="users-btn-primary" (click)="crearTipo()" [disabled]="creandoTipo">
+                {{ creandoTipo ? 'Creando...' : 'Crear tipo' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <label>
+          Estado
+          <select name="estado" [(ngModel)]="formBus.estado" required>
+            <option [ngValue]="undefined" disabled>Selecciona un estado</option>
+            @for (estado of estados; track estado.valor) {
+              <option [ngValue]="estado.valor">{{ estado.texto }}</option>
+            }
+          </select>
+          <span class="users-field-hint">Un bus inactivo o en mantenimiento no se puede programar en viajes.</span>
+        </label>
+
+        <label>
+          Fecha de registro
+          <input type="date" name="fecha_registro" [(ngModel)]="formBus.fecha_registro" required />
+        </label>
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="busForm.invalid || guardando">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>

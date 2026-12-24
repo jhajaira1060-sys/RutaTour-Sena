@@ -1,0 +1,54 @@
+<div class="dash-container">
+  <div>
+    <h1 class="dash-title">Dashboard</h1>
+    <p class="dash-subtitle">Indicadores operativos de todas las agencias.</p>
+  </div>
+
+  <div class="dash-stats-grid">
+    @if (cargando) {
+      <div class="dash-card dash-span">
+        <p class="dash-empty">Cargando datos del servidor...</p>
+      </div>
+    } @else {
+      @for (stat of stats; track stat.label) {
+        <article class="dash-card dash-stat">
+          <span class="dash-stat-icono material-symbols-outlined" aria-hidden="true">{{ icono(stat.label) }}</span>
+          <div>
+            <p class="dash-label">{{ stat.label }}</p>
+            <p class="dash-value">{{ stat.value }}</p>
+          </div>
+        </article>
+      }
+    }
+  </div>
+
+  <div class="dash-mid-grid">
+    <div class="dash-card dash-chart-card">
+      <h2 class="dash-card-titulo">Pagos aprobados</h2>
+      <p class="dash-card-nota">Cantidad de pagos aprobados por día, en los últimos 7 días.</p>
+      @if (maxSaleValue <= 0) {
+        <div class="dash-estado dash-estado-alto">
+          <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+          <p>No hay pagos aprobados en los últimos 7 días.</p>
+        </div>
+      } @else {
+        <div class="dash-bars">
+          @for (item of weeklySales; track item.day) {
+            <div class="dash-bar-col">
+              <span class="dash-bar-value">{{ item.value }}</span>
+              <div
+                class="dash-bar"
+                [class.is-empty]="item.value <= 0"
+                [style.height.%]="alturaBarra(item.value)"
+                [attr.title]="item.day + ': ' + item.value"
+              ></div>
+              <span class="dash-bar-label">{{ item.day }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-tabla-agencias [agencias]="agencias" [cargando]="cargandoAgencias" [error]="errorAgencias" />
+</div>

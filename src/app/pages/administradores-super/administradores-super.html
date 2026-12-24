@@ -1,0 +1,127 @@
+<section class="users-page">
+  <app-page-header
+    titulo="Admins Agencias"
+    [descripcion]="filtroAgenciaId() != null ? 'Administradores de ' + nombreAgencia(filtroAgenciaId()) + '.' : 'Gestiona los administradores de cada agencia.'">
+    <div class="header-acciones">
+    @if (filtroAgenciaId() != null && contexto.id() == null) {
+      <a class="users-btn-secondary" routerLink="/super/administradores-super">Ver todos</a>
+    }
+    <button type="button" class="users-create" (click)="abrirNuevo()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Crear administrador
+    </button>
+    </div>
+  </app-page-header>
+
+  @if (errorAccion()) {
+    <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando administradores..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!deLaAgencia().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay administradores para mostrar." />
+  } @else if (!filtrados().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay administradores que coincidan con tu búsqueda." />
+  } @else {
+    <div class="users-card">
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Administrador</th>
+              <th>Agencia</th>
+              <th>Documento</th>
+              <th>Teléfono</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (admin of deLaPagina(); track admin.id) {
+              <tr [class.is-suspended]="estaSuspendido(admin)">
+                <td>
+                  <div class="user-cell">
+                    @if (admin.foto_url) {
+                      <img class="user-avatar user-avatar-foto" [src]="admin.foto_url" alt="" />
+                    } @else {
+                      <span class="user-avatar">{{ (admin.nombre_completo || 'A').trim().charAt(0) }}</span>
+                    }
+                    <div>
+                      <p class="user-name">{{ admin.nombre_completo }}</p>
+                      <p class="user-email">{{ admin.correo }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="user-meta">{{ nombreAgencia(admin.agencia_id) }}</td>
+                <td class="user-meta">{{ admin.tipo_documento }} {{ admin.numero_documento }}</td>
+                <td class="user-meta">{{ admin.telefono }}</td>
+                <td>
+                  <span class="status-pill" [class.is-off]="estaSuspendido(admin)" [class.is-suspended]="estaSuspendido(admin)">
+                    {{ estaSuspendido(admin) ? 'suspendido' : 'activo' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="user-actions">
+                    <button type="button" class="icon-btn" (click)="abrirEditar(admin)" aria-label="Editar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" />
+                        <path d="M13.5 6.5l3 3" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      [class.icon-btn-warn]="!estaSuspendido(admin)"
+                      (click)="alternarSuspension(admin)"
+                      [attr.aria-label]="estaSuspendido(admin) ? 'Reactivar' : 'Suspender'"
+                      [attr.title]="estaSuspendido(admin) ? 'Reactivar' : 'Suspender'">
+                      @if (estaSuspendido(admin)) {
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8z" /><path d="M13 5h3v14h-3z" /></svg>
+                      }
+                    </button>
+                    <button type="button" class="icon-btn icon-btn-danger" (click)="adminPorEliminar = admin" aria-label="Eliminar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16" />
+                        <path d="M9 7V5h6v2" />
+                        <path d="M8 7l1 13h6l1-13" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} administradores</p>
+    </div>
+    <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+  }
+</section>
+
+@if (formAbierto) {
+  <app-admin-form
+    [admin]="adminEnEdicion"
+    [agencias]="agencias()"
+    [agenciaInicial]="filtroAgenciaId()"
+    (guardado)="alGuardar()"
+    (cerrar)="cerrarForm()" />
+}
+
+<app-confirmar-dialogo
+  [abierto]="adminPorEliminar !== null"
+  titulo="Eliminar administrador"
+  [mensaje]="'¿Eliminar a ' + (adminPorEliminar?.nombre_completo ?? '') + '? Esta acción no se puede deshacer.'"
+  textoConfirmar="Eliminar"
+  [peligro]="true"
+  (confirmar)="eliminar()"
+  (cancelar)="adminPorEliminar = null" />

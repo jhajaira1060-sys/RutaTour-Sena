@@ -1,0 +1,24 @@
+<a class="tarjeta" [routerLink]="enlace">
+  <div class="tarjeta-media">
+    @if (mostrarImagen) {
+      <img [src]="imagen" [alt]="titulo" loading="lazy" (error)="imagenFallida = true" />
+    } @else {
+      <div class="tarjeta-media-vacia" aria-hidden="true">
+        @if (iniciales) {
+          <span class="tarjeta-iniciales">{{ iniciales }}</span>
+        } @else {
+          <span class="material-symbols-outlined">{{ icono }}</span>
+        }
+      </div>
+    }
+    @if (estado) {
+      <span class="status-pill tarjeta-estado" [class.is-off]="!estadoOk">{{ estado }}</span>
+    }
+  </div>
+  <div class="tarjeta-cuerpo">
+    <h3 class="tarjeta-titulo">{{ titulo }}</h3>
+    @if (dato) {
+      <p class="tarjeta-dato">{{ dato }}</p>
+    }
+  </div>
+</a>

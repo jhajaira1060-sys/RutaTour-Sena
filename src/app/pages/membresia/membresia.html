@@ -1,0 +1,199 @@
+@if (publico) {
+  <header class="mp-publico">
+    <a routerLink="/">Ruta Tour</a>
+    <a routerLink="/login">Iniciar sesión</a>
+  </header>
+}
+<section class="users-page" [class.mp-pagina-publica]="publico">
+  <app-page-header
+    [titulo]="publico ? 'Adquirir plan' : 'Mi plan'"
+    [descripcion]="publico || soloElegido() ? 'Transfiere el valor a la cuenta de Ruta Tour y envía la foto del comprobante.' : 'Elige el plan, revisa el resumen y envía la foto del comprobante.'"
+  />
+
+  @if (!publico && !soloElegido()) {
+  <ol class="mp-pasos">
+    <li class="mp-paso" [class.is-actual]="paso() === 'elegir'" [class.is-listo]="paso() !== 'elegir'">
+      <span class="mp-num">1</span>
+      Elegir plan
+    </li>
+    <li class="mp-paso" [class.is-actual]="paso() === 'pagar'" [class.is-listo]="paso() === 'enviado'">
+      <span class="mp-num">2</span>
+      Enviar comprobante
+    </li>
+  </ol>
+  }
+
+  @if (solicitud(); as enviada) {
+    @if (!(soloElegido() && paso() === 'pagar')) {
+    <article class="mp-estado">
+      <div>
+        <p class="mp-estado-titulo">{{ enviada.planNombre }}</p>
+        <p class="mp-estado-texto">
+          {{ nombrePeriodo(enviada.periodo) }} · {{ precioGuardado(enviada) }} {{ unidadDe(enviada.periodo) }}
+        </p>
+        @if (enviada.estado === 'aprobado') {
+          <p class="mp-fechas">Inicio: {{ fecha(enviada.iniciaEl) }}</p>
+          <p class="mp-fechas">Vencimiento: {{ fecha(enviada.venceEl) }}</p>
+        }
+      </div>
+      <span class="status-pill" [class]="'status-pill is-' + enviada.estado">{{ enviada.estado }}</span>
+    </article>
+    @if (enviada.estado === 'validando') {
+      <p class="mp-ayuda">El super está revisando el comprobante. Mientras tanto no puedes enviar otro.</p>
+    } @else if (enviada.estado === 'aprobado') {
+      <p class="mp-ayuda">Tu comprobante fue aprobado. El plan queda vigente entre esas dos fechas.</p>
+    } @else {
+      <p class="mp-ayuda">Tu comprobante fue rechazado.@if (enviada.motivo) { Motivo: {{ enviada.motivo }} } Puedes enviar otro.</p>
+    }
+    }
+  } @else if (!publico && !soloElegido()) {
+    <p class="mp-ayuda">Todavía no tienes un plan activo. Elige uno y envía la foto del pago.</p>
+  }
+
+  @if (cargando() && !planes().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando planes..." />
+  } @else if (error() && !planes().length) {
+    <app-estado-vacio tipo="error" [mensaje]="error()">
+      <button type="button" class="users-btn-secondary" (click)="cargar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!planes().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay planes para elegir." />
+  } @else {
+    <div class="mp-layout" [class.mp-solo]="publico || soloElegido()">
+      @if (!soloElegido()) {
+      <div>
+        <fieldset class="mp-periodos" [disabled]="bloqueado()">
+          <legend>Periodo de pago</legend>
+          @for (p of periodos; track p.id) {
+            <label>
+              <input
+                type="radio"
+                name="periodo"
+                [value]="p.id"
+                [checked]="periodo() === p.id"
+                (change)="elegirPeriodo(p.id)"
+              />
+              <span>{{ p.nombre }}</span>
+            </label>
+          }
+        </fieldset>
+        @if (nota() && !bloqueado()) {
+          <p class="mp-nota">{{ nota() }}</p>
+        }
+
+        <div class="mp-cards">
+          @for (plan of planes(); track plan.id) {
+            <button
+              type="button"
+              class="mp-card"
+              [class.is-elegido]="elegidoId() === plan.id"
+              [disabled]="bloqueado()"
+              [attr.aria-pressed]="elegidoId() === plan.id"
+              (click)="elegirPlan(plan)"
+            >
+              <span class="mp-card-nombre">{{ plan.nombre }}</span>
+              <span class="mp-card-para">{{ descripcion(plan) }}</span>
+              <span class="mp-card-precio">
+                <strong>{{ precio(plan) }}</strong>
+                <span>{{ unidad() }}</span>
+              </span>
+              <ul>
+                @for (condicion of plan.condiciones; track condicion.texto) {
+                  <li>{{ condicion.texto }}</li>
+                }
+              </ul>
+            </button>
+          }
+        </div>
+      </div>
+      }
+
+      <aside class="mp-resumen" aria-live="polite">
+        @if (planElegido(); as plan) {
+          <p class="mp-resumen-kicker">Plan elegido</p>
+          <h2>{{ plan.nombre }}</h2>
+          <p class="mp-card-para">{{ descripcion(plan) }}</p>
+          <p class="mp-card-precio">
+            <strong>{{ precio(plan) }}</strong>
+            <span>{{ unidad() }}</span>
+          </p>
+          <p class="mp-resumen-periodo">{{ nombrePeriodo() }}@if (nota()) { · {{ nota() }} }</p>
+          <ul>
+            @for (condicion of plan.condiciones; track condicion.texto) {
+              <li>{{ condicion.texto }}</li>
+            }
+          </ul>
+
+          @if (paso() === 'pagar') {
+            <section class="mp-cuenta" aria-label="Datos de pago de Ruta Tour" data-cuenta="viva">
+              <p class="mp-cuenta-titulo">Paga a Ruta Tour</p>
+              <p><span>Banco</span> {{ cuenta().banco || 'Sin registrar' }}</p>
+              <p><span>Tipo de cuenta</span> {{ cuenta().tipo || 'Sin registrar' }}</p>
+              <p class="mp-cuenta-numero">
+                <span>Número de cuenta</span>
+                <strong>{{ cuenta().numero || 'Sin registrar' }}</strong>
+                <button type="button" (click)="copiarCuenta()" [disabled]="!cuenta().numero">Copiar</button>
+              </p>
+              <p><span>Titular</span> {{ cuenta().titular || 'Sin registrar' }}</p>
+              @if (avisoCopia()) {
+                <p class="mp-copiado">{{ avisoCopia() }}</p>
+              }
+            </section>
+            <label class="mp-foto" for="mp-comprobante">
+              @if (vistaPrevia()) {
+                <img [src]="vistaPrevia()" alt="Foto del comprobante" />
+              } @else {
+                <span>Adjunta la foto del comprobante</span>
+              }
+            </label>
+            <input id="mp-comprobante" type="file" accept="image/*" (change)="tomarFoto($event)" />
+            @if (nombreArchivo()) {
+              <p class="mp-archivo">{{ nombreArchivo() }}</p>
+            }
+            @if (errorFoto()) {
+              <p class="aviso-error" role="alert">{{ errorFoto() }}</p>
+            }
+          }
+
+          @if (paso() === 'enviado') {
+            @if (solicitud(); as enviada) {
+            @if (enviada.estado === 'validando') {
+              <p class="mp-enviado">Comprobante enviado. Quedó en validación.</p>
+            }
+            @if (enviada.estado === 'aprobado') {
+              <p class="mp-enviado">Tu comprobante fue aprobado.</p>
+              <p class="mp-fechas">Inicio: {{ fecha(enviada.iniciaEl) }}</p>
+              <p class="mp-fechas">Vencimiento: {{ fecha(enviada.venceEl) }}</p>
+            }
+            @if (enviada.estado === 'rechazado') {
+              <p class="mp-enviado">Tu comprobante fue rechazado. @if (enviada.motivo) { {{ enviada.motivo }} }</p>
+            }
+            }
+          }
+
+          <div class="mp-acciones">
+            @if (!bloqueado() && paso() === 'elegir') {
+              <button type="button" class="users-btn-primary" (click)="continuar()">Continuar al pago</button>
+            }
+            @if (!bloqueado() && paso() === 'pagar') {
+              @if (!publico && !soloElegido()) {
+                <button type="button" class="users-btn-secondary" (click)="cambiarPlan()">Cambiar plan</button>
+              }
+              <button type="button" class="users-btn-primary" [disabled]="enviando()" (click)="enviar()">
+                {{ enviando() ? 'Enviando...' : 'Enviar comprobante' }}
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="mp-vacio">
+            @if (publico) {
+              Elige un plan en la página principal.
+            } @else {
+              Elige un plan para ver aquí su descripción y el precio.
+            }
+          </p>
+        }
+      </aside>
+    </div>
+  }
+</section>

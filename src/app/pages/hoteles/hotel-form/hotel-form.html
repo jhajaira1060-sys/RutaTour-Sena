@@ -1,0 +1,96 @@
+
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>{{ hotel ? 'Editar hotel' : 'Nuevo hotel' }}</h2>
+
+      @if (errorModal) {
+        <p class="users-modal-error">{{ errorModal }}</p>
+      }
+
+      <form (ngSubmit)="guardarHotel()" #hotelForm="ngForm">
+        <label>
+          Nombre
+          <input type="text" name="nombre" maxlength="150" [(ngModel)]="formHotel.nombre" required />
+        </label>
+
+        <div class="campo-destino">
+          <span class="campo-destino-etiqueta">Destino</span>
+          <input
+            type="text"
+            autocomplete="off"
+            placeholder="Escribe para buscar un destino..."
+            role="combobox"
+            aria-label="Destino"
+            aria-autocomplete="list"
+            [attr.aria-expanded]="listaAbierta"
+            [value]="textoDestino"
+            (input)="escribirDestino($any($event.target).value)"
+            (focus)="abrirLista()"
+            (blur)="cerrarLista()"
+            (keydown)="teclaDestino($event)" />
+
+          @if (listaAbierta) {
+            <ul class="campo-destino-lista" role="listbox">
+              @for (destino of destinosFiltrados; track destino.id; let i = $index) {
+                <li
+                  role="option"
+                  [class.is-activo]="i === indiceActivo"
+                  [class.is-elegido]="destino.id === formHotel.destino_id"
+                  (mousedown)="elegirDestino(destino, $event)">
+                  <strong>{{ destino.nombre }}</strong>
+                  @if (destino.departamento) {
+                    <small>{{ destino.departamento }}</small>
+                  }
+                </li>
+              } @empty {
+                <li class="campo-destino-vacio">Ningún destino se parece a lo que escribiste.</li>
+              }
+            </ul>
+          } @else if (textoDestino && !formHotel.destino_id) {
+            <small class="users-field-error">Elige un destino de la lista.</small>
+          }
+        </div>
+
+        @if (!destinosDisponibles.length) {
+          <p class="users-modal-error">No hay destinos de tu agencia. Asigna destinos a un paquete primero.</p>
+        }
+
+        <label>
+          Direccion
+          <input type="text" name="direccion" [(ngModel)]="formHotel.direccion" required />
+        </label>
+
+        <label>
+          Celular
+          <input appCelular name="telefono" [(ngModel)]="formHotel.telefono" #telefono="ngModel" required />
+          @if (telefono.errors?.['required'] && telefono.touched) {
+            <small class="users-field-error">El celular es obligatorio.</small>
+          } @else if (telefono.errors?.['celular'] && telefono.touched) {
+            <small class="users-field-error">{{ mensajeCelular }}</small>
+          }
+        </label>
+
+        <label>
+          Teléfono fijo (opcional)
+          <input appFijo name="telefono_fijo" [(ngModel)]="formHotel.telefono_fijo" #fijo="ngModel" />
+          @if (fijo.errors?.['fijo'] && fijo.touched) {
+            <small class="users-field-error">{{ mensajeFijo }}</small>
+          }
+        </label>
+
+        <label>
+          Descripcion
+          <textarea name="descripcion" rows="4" maxlength="2000" [(ngModel)]="formHotel.descripcion" required></textarea>
+        </label>
+
+        <app-campo-foto etiqueta="Foto del hotel (opcional)" forma="recuadro" [fotoActual]="hotel?.imagen" (elegida)="foto = $event" />
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="hotelForm.invalid || !formHotel.destino_id || guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

@@ -1,0 +1,393 @@
+.mp-publico {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid var(--rt-borde);
+}
+
+.mp-publico a {
+  color: var(--rt-tinta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mp-pagina-publica {
+  min-height: calc(100vh - 58px);
+  background: var(--rt-fondo);
+}
+
+.mp-solo {
+  grid-template-columns: minmax(280px, 420px);
+  justify-content: center;
+}
+
+.mp-cuenta {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 8px;
+  background: #f8faf8;
+  color: var(--rt-texto);
+  font-size: 0.85rem;
+}
+
+.mp-cuenta p {
+  margin: 0;
+}
+
+.mp-cuenta-titulo {
+  font-weight: 700;
+  color: var(--rt-tinta);
+}
+
+.mp-cuenta span {
+  display: block;
+  color: var(--rt-texto-suave);
+  font-size: 0.75rem;
+}
+
+.mp-cuenta-numero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+
+.mp-cuenta-numero span {
+  grid-column: 1 / -1;
+}
+
+.mp-cuenta-numero strong {
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.mp-cuenta-numero button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mp-cuenta-numero button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.mp-copiado {
+  color: var(--rt-verde-700);
+  font-weight: 700;
+}
+
+.mp-pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-paso {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mp-paso.is-actual,
+.mp-paso.is-listo {
+  color: var(--rt-tinta);
+}
+
+.mp-num {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #e5e7eb;
+  font-size: 0.78rem;
+}
+
+.mp-paso.is-actual .mp-num,
+.mp-paso.is-listo .mp-num {
+  background: var(--rt-verde-500);
+  color: #fff;
+}
+
+.mp-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.mp-estado-titulo {
+  margin: 0;
+  font-weight: 700;
+  color: var(--rt-tinta);
+}
+
+.mp-estado-texto,
+.mp-ayuda,
+.mp-nota,
+.mp-archivo,
+.mp-enviado,
+.mp-fechas,
+.mp-vacio,
+.mp-resumen-periodo {
+  margin: 0.2rem 0 0;
+  color: var(--rt-texto-suave);
+  font-size: 0.85rem;
+}
+
+.status-pill.is-validando {
+  background: #fff4e5;
+  color: #c2410c;
+}
+
+.status-pill.is-rechazado {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-pill.is-aprobado {
+  background: #e8f8ee;
+  color: #15803d;
+}
+
+.status-pill::first-letter {
+  text-transform: uppercase;
+}
+
+.mp-ayuda {
+  margin: 0 0 1rem;
+}
+
+.mp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.mp-periodos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  border: 0;
+}
+
+.mp-periodos legend {
+  margin-bottom: 0.45rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.mp-periodos label {
+  position: relative;
+}
+
+.mp-periodos input {
+  position: absolute;
+  opacity: 0;
+}
+
+.mp-periodos span {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rt-texto);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mp-periodos input:checked + span,
+.mp-periodos input:focus-visible + span {
+  border-color: var(--rt-verde-600);
+  background: var(--rt-verde-50);
+  color: var(--rt-verde-700);
+}
+
+.mp-nota {
+  margin-bottom: 0.75rem;
+}
+
+.mp-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mp-card {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mp-card.is-elegido {
+  border-color: var(--rt-verde-600);
+  box-shadow: 0 0 0 3px var(--rt-verde-100);
+}
+
+.mp-card:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.mp-card-nombre,
+.mp-resumen h2 {
+  display: block;
+  margin: 0;
+  color: var(--rt-tinta);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.mp-card-para {
+  display: block;
+  margin: 0.25rem 0 0;
+  color: var(--rt-texto-suave);
+  font-size: 0.85rem;
+}
+
+.mp-card-precio {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0;
+}
+
+.mp-card-precio strong {
+  color: var(--rt-tinta);
+  font-size: 1.35rem;
+}
+
+.mp-card-precio span {
+  color: var(--rt-texto-suave);
+  font-size: 0.8rem;
+}
+
+.mp-card ul,
+.mp-resumen ul {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--rt-texto);
+  font-size: 0.82rem;
+}
+
+.mp-card li + li,
+.mp-resumen li + li {
+  margin-top: 0.25rem;
+}
+
+.mp-resumen {
+  position: sticky;
+  top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.mp-resumen-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--rt-verde-700);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mp-foto {
+  display: grid;
+  min-height: 120px;
+  margin-top: 0.9rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed var(--rt-borde);
+  border-radius: 10px;
+  background: var(--rt-fondo);
+  color: var(--rt-texto-suave);
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mp-foto img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  background: #fff;
+}
+
+#mp-comprobante {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.mp-archivo,
+.mp-enviado {
+  margin-top: 0.45rem;
+}
+
+.aviso-error {
+  margin: 0.5rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--rt-radio);
+  background: var(--rt-peligro-fondo);
+  color: var(--rt-peligro);
+  font-size: 0.8rem;
+}
+
+.mp-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.mp-vacio {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .mp-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-resumen {
+    position: static;
+  }
+}

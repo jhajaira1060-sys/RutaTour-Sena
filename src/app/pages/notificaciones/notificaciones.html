@@ -1,0 +1,30 @@
+<section class="users-page">
+  <app-page-header
+    titulo="Notificaciones"
+    [descripcion]="servicio.noLeidas() ? servicio.noLeidas() + ' sin leer' : 'Estás al día'" />
+
+  @if (servicio.cargando() && !servicio.notificaciones().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando notificaciones..." />
+  } @else if (servicio.errorCarga() && !servicio.notificaciones().length) {
+    <app-estado-vacio tipo="error" [mensaje]="servicio.errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!servicio.notificaciones().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay notificaciones." />
+  } @else {
+    <ul class="notif-lista" aria-label="Notificaciones">
+      @for (n of servicio.notificaciones(); track n.id ?? n.fecha + n.titulo) {
+        <li>
+          <button type="button" class="notif-item" [class.no-leida]="!n.leida" (click)="abrir(n)">
+            <span class="notif-punto" [attr.aria-label]="n.leida ? null : 'Sin leer'"></span>
+            <span class="notif-texto">
+              <strong>{{ n.titulo }}</strong>
+              <span>{{ n.mensaje }}</span>
+              <small>{{ formatearFecha(n.fecha) }}</small>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

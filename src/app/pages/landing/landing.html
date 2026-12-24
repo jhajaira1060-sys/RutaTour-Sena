@@ -1,0 +1,184 @@
+<div class="lp">
+  <header class="cabecera">
+    <a class="marca" href="#inicio" aria-label="Ruta Tour, inicio">
+      <img src="/logoruta.png" alt="" width="36" height="36" />
+      <span>Ruta Tour</span>
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#paquetes">Paquetes</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="entrar" routerLink="/login">Iniciar sesión</a>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-texto">
+        <h1 class="titulo">TU EMPRESA, TU RUTA, TU ESPACIO.</h1>
+        <p class="hero-bajada">
+          Ruta Tour le permite a su agencia vender y controlar sus viajes en bus desde un solo lugar, con reservas
+          por asiento, pagos verificados y seguimiento del bus en tiempo real.
+        </p>
+        <div class="hero-acciones">
+          <a class="boton boton-linea" href="#paquetes">Ver los paquetes</a>
+        </div>
+      </div>
+
+      <div class="demo" aria-label="Demostración: mapa de asientos de un bus">
+        <div class="demo-rotulo">
+          <span>Salento, sábado 6:00 a. m.</span>
+          <strong>{{ ocupados() }} de {{ totalAsientos }} asientos ocupados</strong>
+        </div>
+
+        <div class="bus">
+          <div class="bus-asientos">
+            @for (asiento of asientos(); track asiento.numero) {
+              <button
+                type="button"
+                class="asiento"
+                [class.vendido]="asiento.estado === 'vendido'"
+                [class.suyo]="asiento.estado === 'suyo'"
+                [style.grid-column]="asiento.columna"
+                [style.grid-row]="asiento.fila"
+                [style.--orden]="asiento.orden"
+                [attr.aria-label]="etiquetaAsiento(asiento)"
+                [attr.aria-pressed]="asiento.estado === 'suyo'"
+                (click)="tocarAsiento(asiento)"
+              >
+                {{ asiento.numero }}
+              </button>
+            }
+          </div>
+          <div class="bus-frente" aria-hidden="true">
+            <span class="bus-timon"></span>
+          </div>
+        </div>
+
+        <p class="demo-aviso" aria-live="polite">{{ avisoAsiento() }}</p>
+
+        <ul class="demo-leyenda">
+          <li><span class="muestra muestra-libre"></span>Libre</li>
+          <li><span class="muestra muestra-vendido"></span>Vendido</li>
+          <li><span class="muestra muestra-suyo"></span>Su reserva</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2 class="titulo titulo-seccion">Deje WhatsApp y las hojas de cálculo para lo que sí sirven.</h2>
+      <p class="bajada">
+        Vender cupos, cobrar y coordinar conductores por chat y por Excel termina en cupos vendidos de más, pagos sin
+        rastro y pasajeros sin información. Esto es lo que cambia.
+      </p>
+
+      <div class="mensajes">
+        <article class="mensaje">
+          <h3 class="titulo">Venda cupos sin hojas de cálculo</h3>
+          <p>El sistema no vende más asientos de los que tiene el bus. Cada reserva queda con su número de asiento.</p>
+        </article>
+        <article class="mensaje">
+          <h3 class="titulo">Sus pagos quedan registrados</h3>
+          <p>Cada comprobante se aprueba o se rechaza, y queda el registro de quién lo hizo y cuándo.</p>
+        </article>
+        <article class="mensaje">
+          <h3 class="titulo">Sus pasajeros reservan desde el celular</h3>
+          <p>Reservan, pagan y ven su tiquete con código QR en la app, sin escribirle por WhatsApp.</p>
+        </article>
+        <article class="mensaje">
+          <h3 class="titulo">Sus conductores ven a quién llevan</h3>
+          <p>
+            Ven la lista de pasajeros, registran el abordaje y reportan novedades desde la app.
+            <span class="mensaje-plan">Desde el paquete Profesional.</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="seccion seccion-papel" id="paquetes">
+      <h2 class="titulo titulo-seccion">Tres paquetes, según el tamaño de su agencia.</h2>
+      <p class="bajada">La app móvil para sus clientes viene incluida en los tres.</p>
+
+      <fieldset class="periodos">
+        <legend>Periodo de pago</legend>
+        @for (p of periodos; track p.id) {
+          <label class="periodo">
+            <input type="radio" name="periodo" [value]="p.id" [checked]="periodo() === p.id" (change)="elegirPeriodo(p.id)" />
+            <span>{{ p.nombre }}</span>
+          </label>
+        }
+      </fieldset>
+      <p class="periodo-nota" aria-live="polite">{{ notaDelPeriodo() || 'Sin permanencia: paga mes a mes' }}</p>
+
+      @if (cargandoPlanes()) {
+        <p class="bajada">Cargando paquetes...</p>
+      } @else if (errorPlanes()) {
+        <p class="bajada" role="alert">{{ errorPlanes() }}</p>
+      } @else {
+      <div class="planes">
+        @for (plan of planes(); track plan.id) {
+          <article class="plan">
+            <h3 class="titulo plan-nombre">{{ plan.nombre }}</h3>
+            <p class="plan-para">{{ descripcion(plan) }}</p>
+
+            <p class="plan-precio">
+              <span class="titulo plan-valor">{{ precio(plan) }}</span>
+              <span class="plan-unidad">{{ unidadDelPeriodo() }}</span>
+            </p>
+
+            <ul class="plan-incluye">
+              @for (condicion of plan.condiciones; track condicion.texto) {
+                <li>
+                  <span class="plan-marca" aria-hidden="true">✓</span>
+                  <span class="solo-lector">Incluye:</span>
+                  {{ condicion.texto }}
+                </li>
+              }
+            </ul>
+            <a class="boton boton-vial plan-adquirir" [routerLink]="['/login']" [queryParams]="{ plan: plan.id, periodo: periodo() }">Adquirir este plan</a>
+          </article>
+        }
+      </div>
+      }
+
+      <h3 class="titulo titulo-tabla" id="condiciones">Condiciones generales</h3>
+      <ul class="condiciones" aria-labelledby="condiciones">
+        @for (condicion of condicionesGenerales; track condicion) {
+          <li>{{ condicion }}</li>
+        }
+      </ul>
+
+     
+    </section>
+
+
+    <section class="seccion seccion-papel" id="preguntas">
+      <h2 class="titulo titulo-seccion">Lo que nos preguntan las agencias.</h2>
+
+      <div class="preguntas">
+        <details>
+          <summary>Ya usamos WhatsApp y Excel, y nos funciona. ¿Para qué cambiar?</summary>
+          <p>
+            Haga la cuenta de cuánto tiempo le toma a su equipo cuadrar cupos y pagos cada semana. En la demo la
+            hacemos con los datos de su operación, y usted decide si vale la pena.
+          </p>
+        </details>
+        <details>
+          <summary>¿Quién me da soporte?</summary>
+          <p>
+            Depende de su paquete. El Básico tiene soporte por correo en horario hábil. El Profesional, por WhatsApp
+            en horario extendido. El Empresarial tiene soporte prioritario y capacitación para su equipo.
+          </p>
+        </details>
+        <details>
+          <summary>¿Mis pasajeros tienen que pagar por la app?</summary>
+          <p>No. La app móvil para sus clientes está incluida en los tres paquetes.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span>© {{ anio }} Ruta Tour</span>
+    <a routerLink="/login">Iniciar sesión</a>
+  </footer>
+</div>

@@ -1,0 +1,67 @@
+<section class="users-page">
+  @if (cargando) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando resumen de agencias..." />
+  } @else if (error) {
+    <app-estado-vacio tipo="error" [mensaje]="error" />
+  } @else if (!agencias.length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay agencias registradas." />
+  } @else {
+    <div class="users-card">
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Agencia</th>
+              <th>Buses</th>
+              <th>Conductores</th>
+              <th>Paquetes</th>
+              <th>Viajes del mes</th>
+              <th>Reservas</th>
+              <th>Ingresos aprobados</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (agencia of agencias; track agencia.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="user-avatar">{{ (agencia.nombre || 'A').trim().charAt(0) }}</span>
+                    <div>
+                      <p class="user-name">{{ agencia.nombre }}</p>
+                      <p class="user-email">{{ agencia.correo }}</p>
+                    </div>
+                    @if (!agencia.activo) {
+                      <span class="status-pill is-off">desactivada</span>
+                    }
+                  </div>
+                </td>
+                <td class="user-meta">{{ agencia.buses }}</td>
+                <td class="user-meta">{{ agencia.conductores }}</td>
+                <td class="user-meta">{{ agencia.paquetes }}</td>
+                <td class="user-meta">{{ agencia.viajes_mes }}</td>
+                <td class="user-meta">{{ agencia.reservas }}</td>
+                <td class="user-meta">{{ formatearPrecio(agencia.ingresos_aprobados) }}</td>
+                <td>
+                  <a class="users-btn-secondary" [routerLink]="['/super/agencias-super', agencia.id]">Ver detalle</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Total</th>
+              <th>{{ total('buses') }}</th>
+              <th>{{ total('conductores') }}</th>
+              <th>{{ total('paquetes') }}</th>
+              <th>{{ total('viajes_mes') }}</th>
+              <th>{{ total('reservas') }}</th>
+              <th>{{ formatearPrecio(total('ingresos_aprobados')) }}</th>
+              <th></th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,56 @@
+/* Mismos valores que paquetes.css y bus-viajes.css: los estilos del padre no llegan a este componente. */
+.paquetes-aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--rt-verde-100);
+  border-radius: var(--rt-radio);
+  background: var(--rt-verde-50);
+  color: var(--rt-verde-700);
+  font-size: 0.85rem;
+}
+
+.paquetes-aviso-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: var(--rt-peligro);
+}
+
+.pasajeros-salida {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 28rem;
+  margin-bottom: 0.8rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pasajeros-salida select {
+  padding: 0.6rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 0.5rem;
+  background: var(--rt-superficie);
+  color: var(--rt-tinta);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.pasajeros-hint {
+  margin: 0 0 0.8rem;
+  color: var(--rt-texto-suave);
+  font-size: 0.85rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

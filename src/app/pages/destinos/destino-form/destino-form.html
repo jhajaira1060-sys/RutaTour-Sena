@@ -1,0 +1,48 @@
+
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>{{ destino ? 'Editar destino' : 'Nuevo destino' }}</h2>
+
+      @if (error) {
+        <p class="users-modal-error">{{ error }}</p>
+      }
+
+      <form (ngSubmit)="guardarDestino()" #destinoForm="ngForm">
+        <label>
+          Nombre
+          <input type="text" name="nombre" maxlength="150" [(ngModel)]="formDestino.nombre" required />
+        </label>
+
+        <label>
+          Departamento
+          <select name="departamento" [(ngModel)]="formDestino.departamento" required>
+            <option value="">Selecciona un departamento</option>
+            @for (departamento of departamentos; track departamento) {
+              <option [value]="departamento">{{ departamento }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Descripcion
+          <textarea name="descripcion" rows="4" maxlength="2000" [(ngModel)]="formDestino.descripcion" required></textarea>
+        </label>
+
+        <label>
+          Imagen
+          <input type="file" accept="image/*" (change)="onImagenDestino($event)" />
+        </label>
+
+        @if (previewDestino) {
+          <div class="rt-media">
+            <img [src]="previewDestino" alt="Vista previa del destino" />
+          </div>
+        }
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="destinoForm.invalid || guardando">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>

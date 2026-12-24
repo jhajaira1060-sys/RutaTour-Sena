@@ -1,0 +1,91 @@
+
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>{{ conductor ? 'Editar conductor' : 'Nuevo conductor' }}</h2>
+
+      @if (error) {
+        <p class="users-modal-error">{{ error }}</p>
+      }
+
+      <form (ngSubmit)="guardarConductor()">
+        <label>
+          Nombre completo
+          <input type="text" name="nombre_completo" [(ngModel)]="formConductor.nombre_completo" required />
+        </label>
+
+        @if (!agenciaFija) {
+          <label>
+            ID de la agencia
+            <input type="number" name="agencia_id" [(ngModel)]="formConductor.agencia_id" required />
+          </label>
+        }
+
+        <label>
+          Tipo de documento
+          <select name="tipo_documento" [(ngModel)]="formConductor.tipo_documento" required>
+            <option value="CC">CC - Cédula de ciudadanía</option>
+            <option value="CE">CE - Cédula de extranjería</option>
+            <option value="TI">TI - Tarjeta de identidad</option>
+            <option value="PA">PA - Pasaporte</option>
+          </select>
+        </label>
+
+        <label>
+          Número de documento
+          <input type="text" name="numero_documento" [(ngModel)]="formConductor.numero_documento" required />
+        </label>
+
+        <label>
+          Correo
+          <input type="email" name="correo" [(ngModel)]="formConductor.correo" required />
+        </label>
+
+        <label>
+          Celular
+          <input appCelular name="telefono" [(ngModel)]="formConductor.telefono" #telefono="ngModel" required />
+          @if (telefono.errors?.['required'] && telefono.touched) {
+            <small class="users-field-error">El celular es obligatorio.</small>
+          } @else if (telefono.errors?.['celular'] && telefono.touched) {
+            <small class="users-field-error">{{ mensajeCelular }}</small>
+          }
+        </label>
+
+        <label>
+          Número de licencia
+          <input type="text" name="licencia" [(ngModel)]="formConductor.licencia" maxlength="30" placeholder="Ej: 1032456789" />
+        </label>
+
+        <label>
+          Licencia (PDF)
+          <input type="file" name="licencia_pdf" accept="application/pdf" (change)="elegirPdf($event)" />
+          @if (errorPdf) {
+            <span class="users-field-error">{{ errorPdf }}</span>
+          } @else if (conductor?.tiene_licencia_pdf && !licenciaPdf) {
+            <span class="users-field-hint">Ya tiene una licencia cargada. Elige un archivo solo si quieres reemplazarla.</span>
+          } @else {
+            <span class="users-field-hint">Solo PDF, máximo 5 MB.</span>
+          }
+        </label>
+
+        @if (!conductor) {
+          <label>
+            Contraseña
+            <input type="password" name="contrasena" [(ngModel)]="formConductor.contrasena" required />
+          </label>
+        }
+
+        @if (debeVerificarCorreo) {
+          <app-verificar-correo [correo]="formConductor.correo || ''" (verificado)="tokenCorreo = $event" />
+        }
+
+        <app-campo-foto [fotoActual]="conductor?.foto_url" (elegida)="foto = $event" />
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

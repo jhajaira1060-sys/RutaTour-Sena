@@ -1,0 +1,94 @@
+<section class="users-page">
+  <app-page-header titulo="Tiquetes" descripcion="Consulta los pagos de los paquetes vendidos y aprueba o rechaza los pendientes." />
+
+  @if (errorAccion()) {
+    <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (pagoEnlace !== null && !cargando() && !seleccionado) {
+    <p class="aviso-error" role="status">{{ errorCarga() || 'El comprobante ya no está disponible.' }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando tiquetes..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!todos().length) {
+    <app-estado-vacio tipo="vacio" mensaje="Todavía no hay pagos registrados." />
+  } @else {
+    <app-filtro-chips [opciones]="opciones" [valor]="filtro()" (cambiar)="cambiarFiltro($event)" />
+
+    @if (viajes().length) {
+      <label class="tq-filtro-viaje">
+        Viaje
+        <select (change)="cambiarViaje($any($event.target).value)">
+          <option value="" [selected]="filtroViaje() === null">Todos los viajes</option>
+          @for (viaje of viajes(); track viaje.id) {
+            <option [value]="viaje.id" [selected]="viaje.id === filtroViaje()">{{ viaje.texto }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (!filtrados().length) {
+      <app-estado-vacio tipo="vacio" mensaje="No hay tiquetes que coincidan con tu búsqueda o filtro." />
+    } @else {
+      <div class="users-card">
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Referencia</th>
+                <th>Cliente</th>
+                <th>Paquete</th>
+                <th>Valor</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of deLaPagina(); track t.pago.id) {
+                <tr>
+                  <td>
+                    <p class="user-name">{{ t.pago.referencia || 'Sin referencia' }}</p>
+                    <p class="user-email">{{ t.codigo }}</p>
+                  </td>
+                  <td>
+                    <p class="user-name">{{ t.cliente }}</p>
+                    @if (t.correo) {
+                      <p class="user-email">{{ t.correo }}</p>
+                    }
+                    @if (t.pasajero) {
+                      <p class="user-email">Viaja: {{ t.pasajero }} · {{ t.pasajeroDocumento }}</p>
+                    }
+                  </td>
+                  <td class="user-role">
+                    {{ t.paquete }}
+                    <p class="user-email">{{ t.viaje || 'Sin viaje' }}</p>
+                  </td>
+                  <td class="user-meta">{{ formatearPrecio(t.pago.precio) }}</td>
+                  <td class="user-meta celda-fija">{{ formatearFecha(t.pago.fecha_pago) }}</td>
+                  <td>
+                    <span class="status-pill" [class]="'status-pill is-' + t.pago.estado">{{ t.pago.estado }}</span>
+                  </td>
+                  <td>
+                    <button type="button" class="users-btn-secondary" (click)="seleccionadoId = t.pago.id">Ver</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} tiquetes</p>
+      </div>
+      <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+    }
+  }
+</section>
+
+@if (seleccionado; as t) {
+  <app-tiquete-detalle [tiquete]="t" (cerrar)="cerrarDetalle()" />
+}

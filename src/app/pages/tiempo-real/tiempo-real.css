@@ -1,0 +1,189 @@
+.mapa-actualizado {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--rt-texto-suave);
+}
+
+.mapa-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(380px, 1fr);
+  gap: 1.25rem;
+}
+
+.mapa-card {
+  position: relative;
+  align-self: start;
+  overflow: hidden;
+}
+
+/* Tapa el mapa cuando no hay nada que mostrar: va por encima de los controles de Leaflet. */
+.mapa-sin-posicion {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  background: #fff;
+  color: var(--rt-texto-suave);
+  text-align: center;
+}
+
+.mapa-sin-posicion p {
+  margin: 0;
+}
+
+.mapa-aviso {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #fed7aa;
+  border-radius: var(--rt-radio);
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 0.85rem;
+}
+
+.mapa-bus {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mapa-bus .user-name,
+.mapa-bus .user-email {
+  display: block;
+}
+
+.mapa-contacto {
+  margin: 0.35rem 0 0;
+  color: var(--rt-texto-suave);
+  font-size: 0.8rem;
+}
+
+.mapa-contacto a {
+  margin-left: 0.4rem;
+  color: var(--rt-verde-500);
+  font-weight: 600;
+}
+
+.mapa-fila-elegida {
+  background: #f0fdf4;
+}
+
+.mapa-canvas {
+  width: 100%;
+  height: 520px;
+  z-index: 1;
+}
+
+@media (max-width: 960px) {
+  .mapa-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mapa-canvas {
+    height: 360px;
+  }
+}
+
+.mapa-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.mapa-bloque {
+  padding: 1rem 1.25rem;
+}
+
+.mapa-subtitulo {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mapa-vacio {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--rt-texto-suave);
+}
+
+.mapa-recorridos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mapa-recorridos li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.mapa-recorridos {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.mapa-punto {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+/* Icono del bus en la lista. Gris si no está en ruta; con el color de su recorrido en el mapa si lo está
+   (antes siempre salía en rojo, que se leía como un error). */
+.mapa-bus-icono {
+  background: #eef1f4;
+  color: var(--rt-texto-suave);
+}
+
+.mapa-bus-icono.is-en-ruta {
+  background: var(--color-ruta, var(--rt-verde-600));
+  color: #fff;
+}
+
+.mapa-bus-icono .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.mapa-contacto a {
+  color: var(--rt-verde-700);
+}
+
+/* La tabla de buses vive en una columna angosta: sin ancho mínimo y con menos relleno para que quepa completa. */
+.mapa-bloque .users-table {
+  min-width: 0;
+}
+
+.mapa-bloque .users-table th,
+.mapa-bloque .users-table td {
+  padding: 0.75rem 0.5rem;
+}
+
+.mapa-bloque .users-table th:first-child,
+.mapa-bloque .users-table td:first-child {
+  padding-left: 0;
+}
+
+.mapa-bloque .user-cell,
+.mapa-bloque .mapa-bus {
+  min-width: 0;
+}

@@ -1,0 +1,84 @@
+<section class="users-page">
+  <a class="detalle-volver" routerLink="..">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Volver a la cuadrícula
+  </a>
+
+  @if (cargando() && !destino()) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando destino..." />
+  } @else if (errorCarga() && !destino()) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (destino(); as d) {
+    @if (errorAccion()) {
+      <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+    }
+
+    <article class="users-card detalle-principal">
+      <div class="detalle-imagen">
+        @if (foto(d) && !imagenFallida) {
+          <img [src]="foto(d)" [alt]="d.nombre" (error)="imagenFallida = true" />
+        } @else {
+          <span class="material-symbols-outlined" aria-hidden="true">landscape</span>
+        }
+      </div>
+
+      <div class="detalle-info">
+        <div class="detalle-titulo">
+          <h1>{{ d.nombre }}</h1>
+        </div>
+
+        <dl class="detalle-datos">
+          <div><dt>Departamento</dt><dd>{{ d.departamento || '-' }}</dd></div>
+          <div><dt>Hoteles</dt><dd>{{ hotelesDe(d).length }}</dd></div>
+        </dl>
+
+        <p class="detalle-texto">{{ d.descripcion || 'Sin descripción' }}</p>
+
+        <div class="detalle-acciones">
+          <button type="button" class="users-btn-primary" (click)="formAbierto = true">Editar</button>
+          <button type="button" class="users-btn-secondary" (click)="hotelesAbierto = true">Asignar hoteles</button>
+          <button type="button" class="users-btn-danger" (click)="confirmarEliminar = true">Eliminar</button>
+        </div>
+      </div>
+    </article>
+
+    <section class="users-card detalle-seccion">
+      <h2>Hoteles del destino ({{ hotelesDe(d).length }})</h2>
+      @if (hotelesDe(d).length) {
+        <ul class="detalle-hoteles">
+          @for (hotel of hotelesDe(d); track hotel.id) {
+            <li>
+              <strong>{{ hotel.nombre }}</strong>
+              <span>{{ hotel.direccion }} · {{ hotel.telefono }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="detalle-vacio">Este destino aún no tiene hoteles.</p>
+      }
+    </section>
+
+    @if (formAbierto) {
+      <app-destino-form [destino]="d" [fotoActual]="foto(d)" (guardado)="alGuardar()" (cerrar)="formAbierto = false" />
+    }
+
+    @if (hotelesAbierto) {
+      <app-destino-hoteles [destino]="d" [hoteles]="hoteles()" (guardado)="alGuardar()" (cerrar)="hotelesAbierto = false" />
+    }
+
+    <app-confirmar-dialogo
+      [abierto]="confirmarEliminar"
+      titulo="Eliminar destino"
+      [mensaje]="'¿Eliminar el destino ' + d.nombre + '? Esta acción no se puede deshacer.'"
+      textoConfirmar="Eliminar"
+      [peligro]="true"
+      (confirmar)="eliminar(d)"
+      (cancelar)="confirmarEliminar = false" />
+  } @else {
+    <app-estado-vacio tipo="vacio" mensaje="No se encontró el destino.">
+      <a class="users-btn-secondary" routerLink="..">Volver a la cuadrícula</a>
+    </app-estado-vacio>
+  }
+</section>

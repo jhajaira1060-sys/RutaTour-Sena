@@ -1,0 +1,73 @@
+<header class="topbar">
+  <button type="button" class="menu-btn" aria-label="Abrir menú de navegación" (click)="menuClick.emit()">
+    <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+  </button>
+
+  @if (placeholder(); as texto) {
+    <div class="search-bar" role="search">
+      <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+      <input
+        type="text"
+        autocomplete="off"
+        [placeholder]="texto"
+        [attr.aria-label]="texto"
+        [value]="busqueda()"
+        (input)="alEscribir($event)" />
+      @if (busqueda()) {
+        <button type="button" class="limpiar-btn" aria-label="Borrar búsqueda" (click)="limpiar()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      }
+    </div>
+  }
+
+  <label class="motion-toggle">
+    <input type="checkbox" [checked]="panelMotion.enabled()" (change)="panelMotion.toggle()" />
+    Animaciones
+  </label>
+
+  @if (usaNotificaciones) {
+    <div class="avisos">
+      <button
+        type="button"
+        class="avisos-btn"
+        (click)="alternarAvisos()"
+        [attr.aria-expanded]="avisosAbiertos()"
+        [attr.aria-label]="noLeidas() ? 'Notificaciones, ' + noLeidas() + ' sin leer' : 'Notificaciones'">
+        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+        @if (noLeidas() > 0) {
+          <span class="avisos-badge" aria-hidden="true">{{ noLeidas() > 99 ? '99+' : noLeidas() }}</span>
+        }
+      </button>
+      @if (avisosAbiertos()) {
+        <div class="avisos-panel" role="region" aria-label="Notificaciones">
+          <p class="avisos-titulo">Notificaciones</p>
+          @if (errorNotificaciones()) {
+            <p class="avisos-vacio">No se pudieron cargar las notificaciones.</p>
+          } @else if (!notificaciones().length && !avisos().length) {
+            <p class="avisos-vacio">No hay notificaciones.</p>
+          } @else {
+            <ul>
+              @for (aviso of notificaciones(); track aviso.id) {
+                <li>
+                  <button type="button" class="aviso-leido" [class.aviso-nuevo]="!aviso.leida" (click)="abrirAviso(aviso)">
+                    <strong>{{ aviso.titulo }}</strong>
+                    <span class="aviso-mensaje">{{ aviso.mensaje }}</span>
+                  </button>
+                </li>
+              }
+              @for (solicitud of avisos(); track solicitud.id) {
+                <li>
+                  <a [routerLink]="destinoAviso()" (click)="avisosAbiertos.set(false)">{{ textoAviso(solicitud) }}</a>
+                </li>
+              }
+            </ul>
+          }
+          @if (!esSuper()) {
+            <a class="avisos-todas" routerLink="/admin/notificaciones" (click)="avisosAbiertos.set(false)">Ver todas</a>
+          }
+        </div>
+      }
+    </div>
+  }
+</header>

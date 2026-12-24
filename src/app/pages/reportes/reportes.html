@@ -1,0 +1,119 @@
+<section class="users-page">
+  <app-page-header [titulo]="titulo" [descripcion]="descripcion" />
+
+  @if (errorAccion() && !seleccionado()) {
+    <p class="reporte-aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando reportes..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!todos().length) {
+    <app-estado-vacio tipo="vacio" mensaje="Todavía no hay novedades reportadas." />
+  } @else {
+    @if (esSuper) {
+      <label class="reporte-filtro-agencia">
+        Agencia
+        <select (change)="cambiarAgencia($any($event.target).value)" aria-label="Filtrar por agencia">
+          <option value="" [selected]="filtroAgencia() === null">Todas las agencias</option>
+          @for (a of agencias(); track a.id) {
+            <option [value]="a.id" [selected]="a.id === filtroAgencia()">{{ a.nombre }}</option>
+          }
+        </select>
+      </label>
+    }
+    <app-filtro-chips [opciones]="opciones" [valor]="filtro()" (cambiar)="cambiarFiltro($event)" />
+    <app-filtro-chips [opciones]="opcionesEstado" [valor]="filtroEstado()" (cambiar)="cambiarEstado($event)" />
+
+    @if (!filtrados().length) {
+      <app-estado-vacio tipo="vacio" mensaje="No hay reportes que coincidan con tu búsqueda o filtro." />
+    } @else {
+      <div class="users-card">
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                @if (esSuper) {
+                  <th>Agencia</th>
+                }
+                <th>Detalle</th>
+                <th>Paquete</th>
+                <th>Bus</th>
+                <th>Conductor</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of deLaPagina(); track r.novedad.id) {
+                <tr [class.reporte-grave]="r.grave && !r.novedad.resuelta">
+                  <td>
+                    <span class="status-pill" [class]="'status-pill is-' + r.categoria">{{ r.novedad.tipo || etiqueta[r.categoria] }}</span>
+                  </td>
+                  @if (esSuper) {
+                    <td class="user-role">{{ r.agencia }}</td>
+                  }
+                  <td class="reporte-detalle">{{ r.novedad.detalle }}</td>
+                  <td class="user-role">{{ r.paquete }}</td>
+                  <td class="user-meta">{{ r.placa }}</td>
+                  <td class="user-meta">{{ r.conductor }}</td>
+                  <td class="user-meta celda-fija">{{ formatearFecha(r.novedad.fecha) }}</td>
+                  <td>
+                    <span class="status-pill" [class.is-off]="!r.novedad.resuelta">{{ r.novedad.resuelta ? 'Atendida' : 'Pendiente' }}</span>
+                  </td>
+                  <td class="reporte-acciones">
+                    <button type="button" class="users-btn-secondary" (click)="abrir(r)">Ver</button>
+                    <button type="button" class="users-btn-primary" [disabled]="marcandoId() === r.novedad.id" (click)="alternar(r)">
+                      {{ marcandoId() === r.novedad.id ? 'Guardando...' : (r.novedad.resuelta ? 'Reabrir' : 'Marcar atendida') }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} reportes</p>
+      </div>
+      <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+    }
+  }
+
+  @if (seleccionado(); as r) {
+    <div class="users-modal-overlay" (click)="cerrarDetalle()">
+      <div class="users-modal users-modal-wide" role="dialog" aria-modal="true" aria-labelledby="titulo-novedad" (click)="$event.stopPropagation()">
+        <h2 id="titulo-novedad">
+          {{ r.novedad.tipo || etiqueta[r.categoria] }}
+          @if (r.grave) {
+            <span class="status-pill is-accidente">Incidente grave</span>
+          }
+        </h2>
+
+        @if (errorAccion()) {
+          <p class="reporte-aviso-error" role="alert">{{ errorAccion() }}</p>
+        }
+
+        <dl class="reporte-datos">
+          <div><dt>Agencia que lo reportó</dt><dd>{{ r.agencia }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ r.novedad.resuelta ? 'Atendida' : 'Pendiente' }}</dd></div>
+          <div><dt>Fecha</dt><dd>{{ formatearFecha(r.novedad.fecha) }}</dd></div>
+          <div><dt>Paquete</dt><dd>{{ r.paquete }}</dd></div>
+          <div><dt>Bus</dt><dd>{{ r.placa }}</dd></div>
+          <div><dt>Conductor</dt><dd>{{ r.conductor }}</dd></div>
+          <div class="reporte-datos-ancho"><dt>Detalle</dt><dd>{{ r.novedad.detalle || 'Sin detalle' }}</dd></div>
+        </dl>
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrarDetalle()">Cerrar</button>
+          <button type="button" class="users-btn-primary" [disabled]="marcandoId() === r.novedad.id" (click)="alternar(r)">
+            {{ marcandoId() === r.novedad.id ? 'Guardando...' : (r.novedad.resuelta ? 'Reabrir' : 'Marcar atendida') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,202 @@
+.destinos-modal {
+  max-width: 880px;
+}
+
+/* Barra de búsqueda y acciones */
+.destinos-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  margin-top: 1rem;
+}
+
+.destinos-buscar {
+  width: 100%;
+}
+
+.destinos-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.destinos-contador {
+  margin-right: auto;
+  color: var(--rt-texto-suave);
+  font-size: 0.82rem;
+}
+
+.destinos-contador strong {
+  color: var(--rt-verde-700);
+}
+
+.destinos-chip {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 999px;
+  background: var(--rt-superficie);
+  color: var(--rt-tinta);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.destinos-chip:hover:not(:disabled) {
+  border-color: var(--rt-verde-500);
+}
+
+.destinos-chip.is-activo {
+  border-color: var(--rt-verde-500);
+  background: var(--rt-verde-50);
+  color: var(--rt-verde-700);
+}
+
+.destinos-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Lista: ocupa el espacio disponible y es lo único que hace scroll */
+.destinos-lista {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  align-content: start;
+  gap: 0.7rem;
+  margin: 0.9rem 0;
+  overflow-y: auto;
+  padding: 0.2rem;
+}
+
+.destino-modal-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: start;
+  gap: 0.8rem;
+  padding: 0.65rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 12px;
+  background: var(--rt-superficie);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.destino-modal-card:hover {
+  border-color: var(--rt-verde-500);
+}
+
+.destino-modal-card.is-selected {
+  border-color: var(--rt-verde-500);
+  background: var(--rt-verde-50);
+  box-shadow: inset 0 0 0 1px var(--rt-verde-500);
+}
+
+.destino-modal-card input {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--rt-verde-600);
+}
+
+.destino-modal-card img,
+.destino-modal-vacio {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.destino-modal-vacio {
+  display: grid;
+  place-items: center;
+  background: var(--rt-verde-100);
+  color: var(--rt-verde-600);
+  font-size: 32px;
+}
+
+.destino-modal-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-right: 1.6rem;
+}
+
+.destino-modal-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--rt-tinta);
+  font-size: 0.92rem;
+}
+
+.destino-modal-depto {
+  color: var(--rt-verde-700);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.destino-modal-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--rt-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.destino-modal-desc.is-abierta {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.destino-modal-mas {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rt-verde-700);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.destino-modal-mas:hover {
+  text-decoration: underline;
+}
+
+.destinos-vacio {
+  grid-column: 1 / -1;
+  margin: 1rem 0;
+  color: var(--rt-texto-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .destinos-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .destino-modal-card {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .destino-modal-card img,
+  .destino-modal-vacio {
+    width: 64px;
+    height: 64px;
+  }
+}

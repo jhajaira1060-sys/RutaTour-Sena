@@ -1,0 +1,134 @@
+<section class="users-page">
+  <header class="users-header">
+    <div>
+      <h1>Tiempo real</h1>
+      <p>
+        @if (esSuper) {
+          Recorridos activos de todas las agencias.
+        } @else {
+          Ubicación de los buses de tu agencia sobre el mapa.
+        }
+      </p>
+    </div>
+    @if (actualizado) {
+      <p class="mapa-actualizado">Actualizado a las {{ actualizado }}</p>
+    }
+  </header>
+
+  @if (error) {
+    <div class="users-card users-state users-state-error">{{ error }}</div>
+  }
+
+  @if (avisoBus) {
+    <p class="mapa-aviso" role="status">{{ avisoBus }}</p>
+  }
+
+  <div class="mapa-layout">
+    <div class="users-card mapa-card">
+      <div id="mapa-tiempo-real" class="mapa-canvas"></div>
+      @if (!cargando && !error && !hayPosiciones) {
+        <div class="mapa-sin-posicion">
+          <span class="material-symbols-outlined" aria-hidden="true">location_off</span>
+          <p>Ningún bus tiene un viaje en curso con posición GPS.</p>
+        </div>
+      }
+    </div>
+
+    <div class="mapa-lateral">
+      <div class="users-card mapa-bloque">
+        <h2 class="mapa-subtitulo">Recorridos en curso ({{ recorridos.length }})</h2>
+        @if (cargando) {
+          <p class="mapa-vacio">Cargando recorridos...</p>
+        } @else if (!recorridos.length) {
+          <p class="mapa-vacio">No hay viajes en curso.</p>
+        } @else {
+          <ul class="mapa-recorridos">
+            @for (r of recorridos; track r.viaje!.id) {
+              <li>
+                <button type="button" class="mapa-bus" (click)="seleccionarBus(r)">
+                  <span class="mapa-punto" [style.background]="r.color"></span>
+                  <span>
+                    <span class="user-name">{{ r.viaje!.paquete }}</span>
+                    <span class="user-email">
+                      {{ r.bus.placa }}
+                      @if (r.punto; as p) {
+                        · {{ p.velocidad }} km/h
+                        @if (p.fecha) { · {{ p.fecha | date: 'HH:mm:ss' }} }
+                      } @else {
+                        · Sin señal GPS
+                      }
+                    </span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="users-card mapa-bloque">
+        <h2 class="mapa-subtitulo">Buses</h2>
+        @if (cargando) {
+          <div class="users-state">Cargando buses...</div>
+        } @else if (!buses.length) {
+          <div class="users-state">No hay buses para mostrar.</div>
+        } @else {
+          <div class="users-table-wrap">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>Bus</th>
+                  <th>Estado</th>
+                  <th>Señal</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of buses; track item.bus.id) {
+                  <tr [class.mapa-fila-elegida]="item.bus.id === busSeleccionadoId">
+                    <td>
+                      <button type="button" class="mapa-bus" (click)="seleccionarBus(item)">
+                        <span class="user-avatar mapa-bus-icono" [class.is-en-ruta]="item.viaje" [style.--color-ruta]="item.color">
+                          <span class="material-symbols-outlined" aria-hidden="true">directions_bus</span>
+                        </span>
+                        <span>
+                          <span class="user-name">{{ item.bus.placa }}</span>
+                          <span class="user-email">{{ item.bus.marca }} {{ item.bus.modelo }}</span>
+                        </span>
+                      </button>
+                      <p class="mapa-contacto">
+                        @if (item.conductor; as c) {
+                          @if (c.telefono) {
+                            Contactar a {{ c.nombre_completo }}:
+                            <a [href]="enlaceLlamada(c)">Llamar</a>
+                            <a [href]="enlaceWhatsapp(c)" target="_blank" rel="noopener">WhatsApp</a>
+                          } @else {
+                            {{ c.nombre_completo }} no tiene teléfono
+                          }
+                        } @else if (contactosDisponibles) {
+                          Sin conductor asignado
+                        } @else {
+                          Contacto no disponible
+                        }
+                      </p>
+                    </td>
+                    <td><span class="status-pill" [class.is-off]="(item.bus.estado || '').toLowerCase() !== 'activo'">{{ item.bus.estado || 'Sin estado' }}</span></td>
+                    <td>
+                      @if (item.punto) {
+                        <span class="status-pill">En mapa</span>
+                      } @else if (item.viaje) {
+                        <span class="status-pill is-off">Sin señal GPS</span>
+                      } @else {
+                        <span class="status-pill is-off">Sin viaje en curso</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="users-footer">Mostrando {{ buses.length }} buses</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,119 @@
+  <div class="users-modal-overlay" (click)="cerrar.emit()">
+    <div class="users-modal" (click)="$event.stopPropagation()">
+      <h2>{{ agencia ? 'Editar agencia' : 'Nueva agencia' }}</h2>
+      @if (!agencia) {
+        <p>La agencia no inicia sesión. Para entrar al panel, crea un administrador para esta agencia en Admins Agencias.</p>
+      }
+
+      @if (errorModal) {
+        <p class="users-modal-error">{{ errorModal }}</p>
+      }
+
+      <form (ngSubmit)="guardarAgencia()" #agenciaForm="ngForm" novalidate>
+        <label>
+          Nombre
+          <input
+            type="text"
+            name="nombre"
+            maxlength="200"
+            [(ngModel)]="formAgencia.nombre"
+            #nombre="ngModel"
+            required />
+          @if (nombre.invalid && nombre.touched) {
+            <small class="users-field-error">El nombre es obligatorio.</small>
+          }
+        </label>
+
+        <label>
+          NIT
+          <input
+            type="text"
+            name="nit"
+            maxlength="30"
+            [(ngModel)]="formAgencia.nit"
+            #nit="ngModel"
+            required />
+          @if (nit.invalid && nit.touched) {
+            <small class="users-field-error">El NIT es obligatorio.</small>
+          }
+        </label>
+
+        <label>
+          Correo
+          <input
+            type="email"
+            name="correo"
+            maxlength="150"
+            [(ngModel)]="formAgencia.correo"
+            #correo="ngModel"
+            required
+            email />
+          @if (correo.invalid && correo.touched) {
+            <small class="users-field-error">Ingresa un correo válido.</small>
+          }
+        </label>
+
+        <label>
+          Celular
+          <input
+            appCelular
+            name="telefono"
+            [(ngModel)]="formAgencia.telefono"
+            #telefono="ngModel"
+            required />
+          @if (telefono.errors?.['required'] && telefono.touched) {
+            <small class="users-field-error">El celular es obligatorio.</small>
+          } @else if (telefono.errors?.['celular'] && telefono.touched) {
+            <small class="users-field-error">{{ mensajeCelular }}</small>
+          }
+        </label>
+
+        <label>
+          Dirección
+          <input
+            type="text"
+            name="direccion"
+            maxlength="200"
+            [(ngModel)]="formAgencia.direccion"
+            #direccion="ngModel"
+            required />
+          @if (direccion.invalid && direccion.touched) {
+            <small class="users-field-error">La dirección es obligatoria.</small>
+          }
+        </label>
+
+        <p class="users-field-hint">Cuenta para pagos: la app se la muestra al cliente cuando va a transferir. Necesita banco, número y titular.</p>
+
+        <label>
+          Banco
+          <input type="text" name="banco" maxlength="100" [(ngModel)]="formAgencia.banco" />
+        </label>
+
+        <label>
+          Tipo de cuenta
+          <select name="tipo_cuenta" [(ngModel)]="formAgencia.tipo_cuenta">
+            <option value="">Sin indicar</option>
+            <option value="Ahorros">Ahorros</option>
+            <option value="Corriente">Corriente</option>
+          </select>
+        </label>
+
+        <label>
+          Número de cuenta
+          <input type="text" name="numero_cuenta" maxlength="40" [(ngModel)]="formAgencia.numero_cuenta" />
+        </label>
+
+        <label>
+          Titular
+          <input type="text" name="titular" maxlength="150" [(ngModel)]="formAgencia.titular" />
+        </label>
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="agenciaForm.invalid || guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

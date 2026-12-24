@@ -1,0 +1,73 @@
+<div class="users-modal-overlay tq-overlay" (click)="cerrar.emit()">
+  <div class="users-modal users-modal-wide tq-modal" (click)="$event.stopPropagation()">
+    <h2>Tiquete {{ tiquete.pago.referencia || '#' + tiquete.pago.id }}</h2>
+
+    @if (error()) {
+      <p class="aviso-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="tq-modal-body">
+      <dl class="tq-datos">
+        <div><dt>Estado</dt><dd><span class="status-pill" [class]="'status-pill is-' + tiquete.pago.estado">{{ tiquete.pago.estado }}</span></dd></div>
+        <div><dt>Titular</dt><dd>{{ tiquete.cliente }}@if (tiquete.correo) { · {{ tiquete.correo }} }</dd></div>
+        @if (tiquete.pasajero) {
+          <div><dt>Pasajero</dt><dd>{{ tiquete.pasajero }} · Documento {{ tiquete.pasajeroDocumento }}</dd></div>
+        }
+        <div><dt>Paquete</dt><dd>{{ tiquete.paquete }}</dd></div>
+        <div><dt>Viaje</dt><dd>{{ tiquete.viaje || 'Sin viaje' }}@if (tiquete.placa) { · Bus {{ tiquete.placa }} }</dd></div>
+        <div><dt>Reserva</dt><dd>{{ tiquete.codigo }}@if (tiquete.asientos) { · Asientos {{ tiquete.asientos }} }</dd></div>
+        <div><dt>Valor</dt><dd>{{ formatearPrecio(tiquete.pago.precio) }}</dd></div>
+        <div><dt>Fecha del pago</dt><dd>{{ formatearFecha(tiquete.pago.fecha_pago) }}</dd></div>
+        @if (tiquete.pago.estado === 'rechazado' && tiquete.pago.motivo_rechazo) {
+          <div><dt>Motivo del rechazo</dt><dd>{{ tiquete.pago.motivo_rechazo }}</dd></div>
+        }
+        @if (tiquete.pago.estado === 'rechazado' && tiquete.pago.reserva_vence_en) {
+          <div><dt>Plazo para reenviar</dt><dd>Hasta {{ formatearFechaHora(tiquete.pago.reserva_vence_en) }}; después las sillas quedan libres</dd></div>
+        }
+        @if (tiquete.pago.revisado_por) {
+          <div><dt>Revisado por</dt><dd>{{ tiquete.pago.revisado_por }} · {{ formatearFechaHora(tiquete.pago.revisado_en) }}</dd></div>
+        }
+      </dl>
+
+      <h3 class="tq-subtitulo">Comprobante</h3>
+      @if (comprobante && !comprobanteRoto) {
+        <a class="tq-link" [href]="comprobante" target="_blank" rel="noopener">
+          <img class="tq-comprobante" [src]="comprobante" alt="Comprobante de pago" (error)="comprobanteRoto = true" />
+        </a>
+      } @else {
+        <p class="users-modal-text tq-vacio">{{ comprobante ? 'No se pudo mostrar el comprobante.' : 'Sin comprobante' }}</p>
+      }
+
+      @if (rechazando) {
+        <label class="tq-motivo">
+          Motivo del rechazo
+          <textarea name="motivo" rows="3" maxlength="255" [(ngModel)]="motivo" placeholder="Explica por qué se rechaza el pago"></textarea>
+        </label>
+        <p class="users-field-hint">El cliente tendrá 1 hora para enviar otro comprobante. Si no lo hace, la reserva vence y sus sillas quedan libres.</p>
+      }
+    </div>
+
+    <div class="users-modal-actions">
+      <button type="button" class="users-btn-secondary" (click)="cerrar.emit()">Cerrar</button>
+      @if (tiquete.pago.estado !== 'aprobado' && !rechazando) {
+        <button type="button" class="users-btn-primary" [disabled]="guardando()" (click)="confirmarAprobar = true">Aprobar</button>
+      }
+      @if (tiquete.pago.estado === 'pendiente' && !rechazando) {
+        <button type="button" class="users-btn-danger" [disabled]="guardando()" (click)="rechazando = true">Rechazar</button>
+      }
+      @if (rechazando) {
+        <button type="button" class="users-btn-secondary" (click)="rechazando = false; motivo = ''">Cancelar</button>
+        <button type="button" class="users-btn-danger" [disabled]="guardando() || !motivo.trim()" (click)="rechazar()">Confirmar rechazo</button>
+      }
+    </div>
+  </div>
+</div>
+
+<app-confirmar-dialogo
+  [abierto]="confirmarAprobar"
+  titulo="Aprobar pago"
+  [mensaje]="'¿Aprobar el pago de ' + tiquete.cliente + ' por ' + formatearPrecio(tiquete.pago.precio) + '?'"
+  textoConfirmar="Aprobar"
+  [peligro]="false"
+  (confirmar)="aprobar()"
+  (cancelar)="confirmarAprobar = false" />

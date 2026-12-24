@@ -1,0 +1,117 @@
+  <div class="users-modal-overlay" (click)="cerrarModal()">
+    <div class="users-modal users-modal-wide" (click)="$event.stopPropagation()">
+      <h2>{{ paquete ? 'Editar paquete' : 'Nuevo paquete' }}</h2>
+
+      @if (error) {
+        <p class="users-modal-error">{{ error }}</p>
+      }
+
+      <form [formGroup]="formPaquete" (ngSubmit)="guardarPaquete()">
+        <label>
+          Nombre
+          <input type="text" formControlName="nombre" required />
+        </label>
+
+        <!-- Solo el superadministrador elige la agencia; el admin usa la de su sesión. -->
+        @if (esSuper) {
+          <label>
+            Agencia
+            <select formControlName="agencia_id" required>
+              <option [ngValue]="null" disabled>Selecciona una agencia</option>
+              @for (agencia of agencias; track agencia.id) {
+                <option [ngValue]="agencia.id">{{ agencia.nombre }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <label>
+          Descripción
+          <textarea formControlName="descripcion" rows="3" maxlength="10000" required></textarea>
+        </label>
+
+        <label>
+          Precio
+          <input type="number" formControlName="precio" min="0" step="0.01" required
+                 [attr.aria-invalid]="mensajePrecio ? 'true' : null" />
+          @if (mensajePrecio) {
+            <span class="users-modal-error" role="alert">{{ mensajePrecio }}</span>
+          }
+        </label>
+
+        <label>
+          Estado
+          <select formControlName="estado" required>
+            @for (opcion of estados; track opcion) {
+              <option [value]="opcion">{{ etiquetaEstado(opcion) }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Imagen principal del paquete
+          <input type="file" accept="image/*" (change)="onImagenPaquete($event)" />
+        </label>
+
+        <div class="rt-media">
+          @if (previewPaquete) {
+            <img
+              [src]="previewPaquete"
+              alt="Vista previa del paquete"
+              (error)="onPreviewPaqueteError()" />
+          } @else {
+            <p class="rt-media-vacia">Vista previa de la imagen principal</p>
+          }
+        </div>
+
+        <section class="destinos-form">
+          <div class="destinos-form-head">
+            <h3>Destinos ({{ destinosElegidos.size }} elegidos)</h3>
+          </div>
+          <p class="users-modal-hint">Elige destinos que ya existen. Para crear uno nuevo ve a la página Destinos.</p>
+
+          @if (destinos.length) {
+            <label>
+              Agregar destino
+              <select (change)="agregarDestino($event)">
+                <option value="">Selecciona un destino</option>
+                @for (destino of destinosDisponibles; track destino.id) {
+                  <option [value]="destino.id">{{ destino.nombre }}{{ destino.departamento ? ' · ' + destino.departamento : '' }}</option>
+                }
+              </select>
+            </label>
+
+            @if (destinosSeleccionados.length) {
+              <div class="destinos-elegidos">
+                @for (destino of destinosSeleccionados; track destino.id) {
+                  <article class="destino-elegido">
+                    @if (imagenDestino(destino)) {
+                      <img [src]="imagenDestino(destino)" [alt]="destino.nombre" loading="lazy" />
+                    } @else {
+                      <span class="destino-elegido-vacio material-symbols-outlined" aria-hidden="true">landscape</span>
+                    }
+                    <div class="destino-elegido-info">
+                      <strong>{{ destino.nombre }}</strong>
+                      @if (destino.departamento) {
+                        <span>{{ destino.departamento }}</span>
+                      }
+                    </div>
+                    <button type="button" (click)="quitarDestino(destino)" [attr.aria-label]="'Quitar ' + destino.nombre">×</button>
+                  </article>
+                }
+              </div>
+            }
+          } @else {
+            <p class="users-modal-hint">No hay destinos registrados. Créalos primero en la página Destinos.</p>
+          }
+        </section>
+
+        <div class="users-modal-actions">
+          <button type="button" class="users-btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="users-btn-primary" [disabled]="formPaquete.invalid || guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

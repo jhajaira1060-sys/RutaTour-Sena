@@ -1,0 +1,113 @@
+.destinos-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.destinos-form-head,
+.destino-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.destinos-form-head h3,
+.destino-card-head p {
+  margin: 0;
+  color: var(--rt-tinta);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.destinos-add,
+.destinos-remove {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.destino-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 12px;
+  background: var(--rt-fondo);
+}
+
+/* La vista previa usa la regla global .rt-media (admin-list.css). */
+
+.destinos-elegidos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.destino-elegido {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 68px;
+  padding: 0.45rem;
+  border: 1px solid var(--rt-borde);
+  border-radius: 10px;
+  background: var(--rt-superficie);
+}
+
+.destino-elegido img,
+.destino-elegido-vacio {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.destino-elegido-vacio {
+  display: grid;
+  place-items: center;
+  background: var(--rt-verde-100);
+  color: var(--rt-verde-600);
+  font-size: 25px;
+}
+
+.destino-elegido-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-right: 1.25rem;
+}
+
+.destino-elegido-info strong,
+.destino-elegido-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.destino-elegido-info strong {
+  color: var(--rt-tinta);
+  font-size: 0.84rem;
+}
+
+.destino-elegido-info span {
+  color: var(--rt-texto-suave);
+  font-size: 0.72rem;
+}
+
+.destino-elegido button {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.35rem;
+  border: 0;
+  background: none;
+  color: var(--rt-texto-suave);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}

@@ -1,0 +1,41 @@
+<section class="users-page">
+  <app-page-header
+    titulo="Cuenta de pago"
+    descripcion="Estos datos los ve el administrador cuando va a pagar el plan de su agencia."
+  />
+
+  @if (aviso()) {
+    <p class="cs-aviso" role="status">{{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="aviso-error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="cs-form" (ngSubmit)="guardar()">
+    <label>
+      Banco
+      <input type="text" name="banco" maxlength="100" [(ngModel)]="form.banco" placeholder="Bancolombia, Nequi u otro" />
+    </label>
+
+    <label>
+      Tipo de cuenta
+      <select name="tipo" [(ngModel)]="form.tipo">
+        <option value="">Sin indicar</option>
+        <option value="Ahorros">Ahorros</option>
+        <option value="Corriente">Corriente</option>
+      </select>
+    </label>
+
+    <label>
+      Número de cuenta
+      <input type="text" name="numero" maxlength="40" [(ngModel)]="form.numero" />
+    </label>
+
+    <label>
+      Titular
+      <input type="text" name="titular" maxlength="150" [(ngModel)]="form.titular" />
+    </label>
+
+    <button type="submit" class="users-btn-primary">Guardar</button>
+  </form>
+</section>

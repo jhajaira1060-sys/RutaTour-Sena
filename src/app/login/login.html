@@ -1,0 +1,327 @@
+<div class="login-page">
+  <div class="login-card">
+<aside class="brand-panel">
+  <div class="brand-bg" aria-hidden="true"></div>
+
+  <div class="brand-content">
+    <h1 class="visually-hidden">Ruta Tour</h1>
+    <img
+      class="brand-logo"
+      src="/logo-rutatur-blanco.png"
+      alt="Ruta Tour. Viaja. Descubre. Disfruta."
+    />
+  </div>
+</aside>
+
+    <section class="form-panel">
+      <div class="login-form-wrapper">
+        @if (vista === 'login') {
+          <h2 class="form-title">¡Bienvenido!</h2>
+          <p class="form-subtitle">Inicia sesión para continuar</p>
+
+          <form (ngSubmit)="login()" class="login-form">
+            <div class="form-group">
+              <label class="form-label" for="correo">Dirección de correo electrónico</label>
+              <div class="input-row">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M2 7l10 6 10-6" />
+                  </svg>
+                </span>
+                <input
+                  id="correo"
+                  type="email"
+                  name="correo"
+                  [(ngModel)]="usuario.correo"
+                  (ngModelChange)="limpiarErrorCampo('correo')"
+                  autocomplete="off"
+                  class="input-field"
+                  [attr.aria-invalid]="errorCorreo ? 'true' : null"
+                  aria-describedby="error-correo"
+                />
+              </div>
+              @if (errorCorreo) {
+                <p id="error-correo" class="field-error" role="alert">{{ errorCorreo }}</p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="contrasena">Contraseña</label>
+              <div class="input-row">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </span>
+                <input
+                  id="contrasena"
+                  [type]="mostrarContrasena ? 'text' : 'password'"
+                  name="contrasena"
+                  [(ngModel)]="usuario.contrasena"
+                  (ngModelChange)="limpiarErrorCampo('contrasena')"
+                  placeholder="••••••••"
+                  class="input-field"
+                  [attr.aria-invalid]="errorContrasena ? 'true' : null"
+                  aria-describedby="error-contrasena"
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  (click)="mostrarContrasena = !mostrarContrasena"
+                  [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                  [attr.aria-pressed]="mostrarContrasena"
+                >
+                  @if (mostrarContrasena) {
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-10-8-10-8a18.4 18.4 0 0 1 4.22-5.36M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12A3 3 0 1 1 9.88 9.88" />
+                      <path d="M1 1l22 22" />
+                    </svg>
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s3-8 11-8 11 8 11 8-3 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (errorContrasena) {
+                <p id="error-contrasena" class="field-error" role="alert">{{ errorContrasena }}</p>
+              }
+            </div>
+
+            <button type="button" class="forgot-link" (click)="irARecuperar()">
+              ¿Olvidaste tu contraseña?
+            </button>
+
+            <p class="error-message" *ngIf="errorMensaje" role="alert">{{ errorMensaje }}</p>
+            <p class="success-message" *ngIf="exitoMensaje">{{ exitoMensaje }}</p>
+
+            <button type="submit" class="submit-btn" [disabled]="ingresando" [attr.aria-busy]="ingresando">
+              @if (ingresando) {
+                <span class="spinner" aria-hidden="true"></span>
+                Ingresando...
+              } @else {
+                Iniciar sesión
+              }
+            </button>
+            @if (biometriaDisponible) {
+              <button
+                type="button"
+                class="submit-btn biometria-btn"
+                [disabled]="ingresando"
+                (click)="entrarConBiometria()"
+              >
+                Entrar con {{ etiquetaBiometria }}
+              </button>
+            }
+            <p class="wait-message" aria-live="polite">
+              @if (servidorLento) {
+                El servidor se está activando. La primera vez puede tardar hasta un minuto.
+              }
+            </p>
+
+
+          </form>
+        } @else if (vista === 'recuperar') {
+          <h2 class="form-title">Recuperar acceso</h2>
+          <p class="form-subtitle">Usa el correo o el teléfono de tu cuenta</p>
+
+          <form (ngSubmit)="recuperar()" class="login-form">
+            <div class="method-tabs">
+              <button
+                type="button"
+                class="method-tab"
+                [class.active]="metodoRecuperacion === 'correo'"
+                (click)="cambiarMetodo('correo')"
+              >
+                Correo
+              </button>
+              <button
+                type="button"
+                class="method-tab"
+                [class.active]="metodoRecuperacion === 'telefono'"
+                (click)="cambiarMetodo('telefono')"
+              >
+                Teléfono
+              </button>
+            </div>
+
+            @if (metodoRecuperacion === 'correo') {
+              <div class="form-group">
+                <label class="form-label" for="recuperar-correo">Correo electrónico</label>
+                <div class="input-row">
+                  <span class="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="M2 7l10 6 10-6" />
+                    </svg>
+                  </span>
+                  <input
+                    id="recuperar-correo"
+                    type="email"
+                    name="recuperarCorreo"
+                    [(ngModel)]="recuperarCorreo"
+                    autocomplete="off"
+                    class="input-field"
+                  />
+                </div>
+              </div>
+            } @else {
+              <p class="form-subtitle">El código llegará al correo registrado en tu cuenta, no por mensaje de texto.</p>
+              <div class="form-group">
+                <label class="form-label" for="recuperar-telefono">Número de teléfono</label>
+                <div class="input-row">
+                  <span class="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                  </span>
+                  <input
+                    id="recuperar-telefono"
+                    type="tel"
+                    name="recuperarTelefono"
+                    [(ngModel)]="recuperarTelefono"
+                    placeholder="3001234567"
+                    class="input-field"
+                  />
+                </div>
+              </div>
+            }
+
+            <p class="error-message" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+            <p class="success-message" *ngIf="exitoMensaje">{{ exitoMensaje }}</p>
+
+            <button type="submit" class="submit-btn" [disabled]="enviandoRecuperacion">
+              {{ enviandoRecuperacion ? 'Enviando...' : 'Enviar código' }}
+            </button>
+
+            <button type="button" class="back-link" (click)="volverLogin()">
+              Volver a iniciar sesión
+            </button>
+          </form>
+        } @else {
+          <h2 class="form-title">Nueva contraseña</h2>
+          <p class="form-subtitle">Escribe el código de 6 dígitos que enviamos a tu correo</p>
+
+          <form (ngSubmit)="confirmarClave()" class="login-form">
+            <div class="form-group">
+              <label class="form-label" for="confirmar-correo">Correo electrónico</label>
+              <div class="input-row">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M2 7l10 6 10-6" />
+                  </svg>
+                </span>
+                <input
+                  id="confirmar-correo"
+                  type="email"
+                  name="confirmarCorreo"
+                  [(ngModel)]="recuperarCorreo"
+                  autocomplete="off"
+                  class="input-field"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirmar-codigo">Código</label>
+              <div class="input-row">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </span>
+                <input
+                  id="confirmar-codigo"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  name="codigoRecuperacion"
+                  [(ngModel)]="codigoRecuperacion"
+                  autocomplete="one-time-code"
+                  class="input-field"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="nueva-contrasena">Contraseña nueva</label>
+              <div class="input-row">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </span>
+                <input
+                  id="nueva-contrasena"
+                  [type]="mostrarNuevaContrasena ? 'text' : 'password'"
+                  name="nuevaContrasena"
+                  [(ngModel)]="nuevaContrasena"
+                  autocomplete="new-password"
+                  class="input-field"
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  (click)="mostrarNuevaContrasena = !mostrarNuevaContrasena"
+                  [attr.aria-label]="mostrarNuevaContrasena ? 'Ocultar contraseñas' : 'Mostrar contraseñas'"
+                  [attr.aria-pressed]="mostrarNuevaContrasena"
+                >
+                  @if (mostrarNuevaContrasena) {
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-10-8-10-8a18.4 18.4 0 0 1 4.22-5.36M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12A3 3 0 1 1 9.88 9.88" />
+                      <path d="M1 1l22 22" />
+                    </svg>
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s3-8 11-8 11 8 11 8-3 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirmar-contrasena">Repite la contraseña</label>
+              <div class="input-row">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </span>
+                <input
+                  id="confirmar-contrasena"
+                  [type]="mostrarNuevaContrasena ? 'text' : 'password'"
+                  name="confirmarContrasena"
+                  [(ngModel)]="confirmarContrasena"
+                  autocomplete="new-password"
+                  class="input-field"
+                />
+              </div>
+            </div>
+
+            <p class="error-message" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+            <p class="success-message" *ngIf="exitoMensaje">{{ exitoMensaje }}</p>
+
+            <button type="submit" class="submit-btn" [disabled]="guardandoClave">
+              {{ guardandoClave ? 'Guardando...' : 'Cambiar contraseña' }}
+            </button>
+
+            <button type="button" class="back-link" (click)="volverLogin()">
+              Volver a iniciar sesión
+            </button>
+          </form>
+        }
+      </div>
+    </section>
+  </div>
+</div>

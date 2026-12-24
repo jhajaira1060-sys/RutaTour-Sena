@@ -1,0 +1,18 @@
+<div
+  class="users-card users-state estado-box"
+  [class.users-state-error]="tipo === 'error'"
+  [attr.role]="tipo === 'error' ? 'alert' : 'status'">
+  @switch (tipo) {
+    @case ('cargando') {
+      <span class="spinner" aria-hidden="true"></span>
+    }
+    @case ('error') {
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    }
+    @default {
+      <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
+    }
+  }
+  <p>{{ texto }}</p>
+  <ng-content />
+</div>

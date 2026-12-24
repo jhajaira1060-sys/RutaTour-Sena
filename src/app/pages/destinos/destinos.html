@@ -1,0 +1,41 @@
+<section class="users-page">
+  <app-page-header titulo="Destinos" descripcion="Gestiona los destinos de la agencia y asígnales un hotel.">
+    <button type="button" class="users-create" (click)="formAbierto = true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Crear destino
+    </button>
+  </app-page-header>
+
+  @if (errorAccion()) {
+    <p class="aviso-error" role="alert">{{ errorAccion() }}</p>
+  }
+
+  @if (cargando() && !todos().length) {
+    <app-estado-vacio tipo="cargando" mensaje="Cargando destinos..." />
+  } @else if (errorCarga() && !todos().length) {
+    <app-estado-vacio tipo="error" [mensaje]="errorCarga()">
+      <button type="button" class="users-btn-secondary" (click)="reintentar()">Reintentar</button>
+    </app-estado-vacio>
+  } @else if (!todos().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay destinos registrados." />
+  } @else if (!filtrados().length) {
+    <app-estado-vacio tipo="vacio" mensaje="No hay destinos que coincidan con tu búsqueda." />
+  } @else {
+    <div class="cards-grid">
+      @for (destino of deLaPagina(); track destino.id) {
+        <app-tarjeta-registro
+          [titulo]="destino.nombre"
+          [dato]="dato(destino)"
+          [imagen]="foto(destino)"
+          icono="landscape"
+          [enlace]="[destino.id]" />
+      }
+    </div>
+    <app-paginador [total]="filtrados().length" [pagina]="pagina()" (cambiar)="cambiarPagina($event)" />
+    <p class="users-footer">Mostrando {{ deLaPagina().length }} de {{ filtrados().length }} destinos</p>
+  }
+</section>
+
+@if (formAbierto) {
+  <app-destino-form [destino]="null" (guardado)="alGuardar()" (cerrar)="formAbierto = false" />
+}

@@ -1,0 +1,278 @@
+<section class="users-page">
+  <app-page-header [titulo]="titulo" [descripcion]="descripcion" />
+
+  <form class="rg-filtro users-card" (submit)="$event.preventDefault(); generar()">
+    <label>
+      Desde
+      <input type="date" name="desde" [value]="desde" (input)="desde = $any($event.target).value" required />
+    </label>
+    <label>
+      Hasta
+      <input type="date" name="hasta" [value]="hasta" (input)="hasta = $any($event.target).value" required />
+    </label>
+    <button type="submit" class="users-btn-primary" [disabled]="cargando()">
+      {{ cargando() ? 'Generando...' : 'Generar reporte' }}
+    </button>
+    @if (reporte()) {
+      <button type="button" class="users-btn-secondary rg-descargar" (click)="descargarExcel()" [disabled]="cargando()">
+        Descargar Excel
+      </button>
+    }
+  </form>
+
+  @if (errorRango) {
+    <p class="rg-error" role="alert">{{ errorRango }}</p>
+  }
+  @if (error()) {
+    <p class="rg-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando() && !reporte()) {
+    <app-estado-vacio tipo="cargando" mensaje="Generando reporte..." />
+  } @else if (reporte(); as r) {
+    <p class="rg-rango">Del {{ dia(r.desde) }} al {{ dia(r.hasta) }} · {{ contar(r.totales.agencias, 'agencia', 'agencias') }}</p>
+
+    <div class="rg-tarjetas">
+      <article class="users-card rg-tarjeta">
+        <h2>Ventas</h2>
+        <p class="rg-valor">{{ dinero(r.totales.ventas.total) }}</p>
+        <p class="rg-nota">{{ contar(r.totales.ventas.pagos_aprobados, 'pago aprobado', 'pagos aprobados') }}</p>
+      </article>
+      <article class="users-card rg-tarjeta">
+        <h2>Ocupación</h2>
+        <p class="rg-valor">{{ r.totales.ocupacion.porcentaje }} %</p>
+        <p class="rg-nota">
+          {{ r.totales.ocupacion.sillas_reservadas }} de {{ r.totales.ocupacion.sillas_ofrecidas }} sillas
+          en {{ contar(r.totales.ocupacion.viajes, 'salida', 'salidas') }}
+        </p>
+      </article>
+      <article class="users-card rg-tarjeta">
+        <h2>Operación</h2>
+        <p class="rg-valor">{{ contar(r.totales.ocupacion.viajes, 'salida', 'salidas') }}</p>
+        <p class="rg-nota">
+          {{ r.totales.operacion.viajes_programados }} programadas · {{ r.totales.operacion.viajes_en_curso }} en curso ·
+          {{ r.totales.operacion.viajes_completados }} completadas
+        </p>
+        <p class="rg-nota">
+          {{ contar(r.totales.operacion.novedades, 'novedad', 'novedades') }}, {{ contar(r.totales.operacion.novedades_atendidas, 'atendida', 'atendidas') }},
+          {{ contar(r.totales.operacion.incidentes_graves, 'grave', 'graves') }}
+        </p>
+        <p class="rg-nota">
+          {{ contar(r.totales.operacion.buses_activos, 'bus activo', 'buses activos') }} · {{ contar(r.totales.operacion.conductores, 'conductor', 'conductores') }}
+        </p>
+      </article>
+    </div>
+
+    <section class="rg-graficos" aria-label="Gráficos del reporte">
+      <article class="users-card rg-grafico">
+        <div>
+          <h2>Ocupación de sillas</h2>
+          <p class="rg-grafico-descripcion">Sillas reservadas frente a las ofrecidas.</p>
+        </div>
+        <div class="rg-grafico-contenido">
+          <div
+            class="rg-torta"
+            [style.background]="graficoTorta(
+              [r.totales.ocupacion.sillas_reservadas, r.totales.ocupacion.sillas_ofrecidas - r.totales.ocupacion.sillas_reservadas],
+              ['#16834a', '#dcefe3']
+            )"
+            role="img"
+            [attr.aria-label]="r.totales.ocupacion.porcentaje + '% de ocupación'">
+            <span>{{ r.totales.ocupacion.porcentaje }}%</span>
+          </div>
+          <ul class="rg-leyenda">
+            <li><span class="rg-muestra is-reservadas"></span><span>Reservadas</span><strong>{{ r.totales.ocupacion.sillas_reservadas }}</strong></li>
+            <li><span class="rg-muestra is-disponibles"></span><span>Disponibles</span><strong>{{ cantidadPendiente(r.totales.ocupacion.sillas_ofrecidas, r.totales.ocupacion.sillas_reservadas) }}</strong></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="users-card rg-grafico">
+        <div>
+          <h2>Estado de los viajes</h2>
+          <p class="rg-grafico-descripcion">Distribución de salidas del periodo.</p>
+        </div>
+        <div class="rg-grafico-contenido">
+          <div
+            class="rg-torta"
+            [style.background]="graficoTorta(
+              [r.totales.operacion.viajes_programados, r.totales.operacion.viajes_en_curso, r.totales.operacion.viajes_completados],
+              ['#16834a', '#e9941a', '#3478c8']
+            )"
+            role="img"
+            [attr.aria-label]="r.totales.ocupacion.viajes + ' salidas en total'">
+            <span>{{ r.totales.ocupacion.viajes }}</span>
+          </div>
+          <ul class="rg-leyenda">
+            <li><span class="rg-muestra is-programados"></span><span>Programados</span><strong>{{ r.totales.operacion.viajes_programados }}</strong></li>
+            <li><span class="rg-muestra is-curso"></span><span>En curso</span><strong>{{ r.totales.operacion.viajes_en_curso }}</strong></li>
+            <li><span class="rg-muestra is-completados"></span><span>Completados</span><strong>{{ r.totales.operacion.viajes_completados }}</strong></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="users-card rg-grafico">
+        <div>
+          <h2>Atención de novedades</h2>
+          <p class="rg-grafico-descripcion">Novedades atendidas frente a las pendientes.</p>
+        </div>
+        <div class="rg-grafico-contenido">
+          <div
+            class="rg-torta"
+            [style.background]="graficoTorta(
+              [r.totales.operacion.novedades_atendidas, r.totales.operacion.novedades - r.totales.operacion.novedades_atendidas],
+              ['#16834a', '#efc3c3']
+            )"
+            role="img"
+            [attr.aria-label]="r.totales.operacion.novedades + ' novedades en total'">
+            <span>{{ porcentajeParte(r.totales.operacion.novedades_atendidas, r.totales.operacion.novedades) }}%</span>
+          </div>
+          <ul class="rg-leyenda">
+            <li><span class="rg-muestra is-atendidas"></span><span>Atendidas</span><strong>{{ r.totales.operacion.novedades_atendidas }}</strong></li>
+            <li><span class="rg-muestra is-pendientes"></span><span>Pendientes</span><strong>{{ cantidadPendiente(r.totales.operacion.novedades, r.totales.operacion.novedades_atendidas) }}</strong></li>
+            <li><span class="rg-muestra is-graves"></span><span>Incidentes graves</span><strong>{{ r.totales.operacion.incidentes_graves }}</strong></li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    @if (!esSuper) {
+      <section class="users-card rg-comparativo" aria-labelledby="rg-comparativo-titulo">
+        <div class="rg-comparativo-cabecera">
+          <div>
+            <h2 id="rg-comparativo-titulo">Comparativo de los últimos 3 meses</h2>
+            <p class="rg-nota">Cada mes llega hasta el mismo día del mes actual. Las barras comparan los valores entre meses y muestran ocupación y atención como porcentaje. Este comparativo no cambia el rango del reporte generado.</p>
+          </div>
+        </div>
+
+        @if (cargandoComparativo()) {
+          <app-estado-vacio tipo="cargando" mensaje="Cargando comparación mensual..." />
+        } @else if (errorComparativo()) {
+          <p class="rg-error" role="alert">{{ errorComparativo() }}</p>
+        } @else {
+          <div class="rg-meses">
+            @for (mes of comparativoMensual(); track mes.desde; let i = $index) {
+              @let totales = mes.reporte.totales;
+              @let anterior = i > 0 ? comparativoMensual()[i - 1].reporte.totales : null;
+              <article class="rg-mes-card">
+                <header class="rg-mes-cabecera">
+                  <h3>{{ mes.etiqueta }}</h3>
+                  <span>{{ dia(mes.desde) }} – {{ dia(mes.hasta) }}</span>
+                </header>
+
+                <div class="rg-mes-cambios" aria-label="Variación frente al mes anterior">
+                  @if (anterior) {
+                    <span>Ventas
+                      <strong class="rg-cambio {{ claseVariacion(totales.ventas.total, anterior.ventas.total) }}">
+                        {{ textoVariacion(totales.ventas.total, anterior.ventas.total) }}
+                      </strong>
+                    </span>
+                    <span>Salidas
+                      <strong class="rg-cambio {{ claseVariacion(totales.ocupacion.viajes, anterior.ocupacion.viajes) }}">
+                        {{ textoVariacion(totales.ocupacion.viajes, anterior.ocupacion.viajes) }}
+                      </strong>
+                    </span>
+                  } @else {
+                    <span class="rg-sin-comparacion">Sin mes anterior en el periodo</span>
+                  }
+                </div>
+
+                <div class="rg-mes-metricas">
+                  <div class="rg-metrica-grafico">
+                    <div><span>Ventas</span><strong>{{ dinero(totales.ventas.total) }}</strong></div>
+                    <div class="rg-progreso" role="img" [attr.aria-label]="mes.etiqueta + ': ventas ' + dinero(totales.ventas.total)">
+                      <span class="is-ventas" [style.width.%]="anchoBarra(totales.ventas.total, 'ventas')"></span>
+                    </div>
+                  </div>
+                  <div class="rg-metrica-grafico">
+                    <div><span>Pagos aprobados</span><strong>{{ totales.ventas.pagos_aprobados }}</strong></div>
+                    <div class="rg-progreso" role="img" [attr.aria-label]="mes.etiqueta + ': ' + totales.ventas.pagos_aprobados + ' pagos aprobados'">
+                      <span class="is-pagos" [style.width.%]="anchoBarra(totales.ventas.pagos_aprobados, 'pagos')"></span>
+                    </div>
+                  </div>
+                  <div class="rg-metrica-grafico">
+                    <div><span>Salidas</span><strong>{{ totales.ocupacion.viajes }}</strong></div>
+                    <div class="rg-progreso" role="img" [attr.aria-label]="mes.etiqueta + ': ' + totales.ocupacion.viajes + ' salidas'">
+                      <span class="is-salidas" [style.width.%]="anchoBarra(totales.ocupacion.viajes, 'salidas')"></span>
+                    </div>
+                  </div>
+                  <div class="rg-metrica-grafico">
+                    <div><span>Ocupación</span><strong>{{ totales.ocupacion.porcentaje }}%</strong></div>
+                    <div class="rg-progreso" role="img" [attr.aria-label]="mes.etiqueta + ': ' + totales.ocupacion.porcentaje + '% de ocupación'">
+                      <span class="is-ocupacion" [style.width.%]="anchoOcupacion(totales.ocupacion.porcentaje)"></span>
+                    </div>
+                  </div>
+                  <div class="rg-metrica-grafico">
+                    <div><span>Novedades atendidas</span><strong>{{ totales.operacion.novedades_atendidas }} / {{ totales.operacion.novedades }}</strong></div>
+                    <div class="rg-progreso" role="img" [attr.aria-label]="mes.etiqueta + ': ' + totales.operacion.novedades_atendidas + ' de ' + totales.operacion.novedades + ' novedades atendidas'">
+                      <span class="is-atencion" [style.width.%]="anchoAtencion(totales.operacion.novedades_atendidas, totales.operacion.novedades)"></span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (esSuper) {
+      @if (!filas().length) {
+        <app-estado-vacio tipo="vacio" mensaje="No hay agencias registradas." />
+      } @else {
+        <div class="users-card">
+          <div class="users-table-wrap">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>Agencia</th>
+                  <th>Ventas</th>
+                  <th>Pagos</th>
+                  <th>Salidas</th>
+                  <th>Ocupación</th>
+                  <th>Novedades</th>
+                  <th>Graves</th>
+                  <th>Buses activos</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of filas(); track f.agencia_id) {
+                  <tr>
+                    <td>
+                      {{ f.agencia }}
+                      @if (!f.activo) {
+                        <span class="status-pill is-off">Desactivada</span>
+                      }
+                    </td>
+                    <td>{{ dinero(f.ventas.total) }}</td>
+                    <td class="user-meta">{{ f.ventas.pagos_aprobados }}</td>
+                    <td class="user-meta">{{ f.ocupacion.viajes }}</td>
+                    <td class="user-meta">{{ f.ocupacion.porcentaje }} % ({{ f.ocupacion.sillas_reservadas }}/{{ f.ocupacion.sillas_ofrecidas }})</td>
+                    <td class="user-meta">{{ f.operacion.novedades }}</td>
+                    <td class="user-meta">{{ f.operacion.incidentes_graves }}</td>
+                    <td class="user-meta">{{ f.operacion.buses_activos }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="rg-total">
+                  <td>Total plataforma</td>
+                  <td>{{ dinero(r.totales.ventas.total) }}</td>
+                  <td>{{ r.totales.ventas.pagos_aprobados }}</td>
+                  <td>{{ r.totales.ocupacion.viajes }}</td>
+                  <td>{{ r.totales.ocupacion.porcentaje }} % ({{ r.totales.ocupacion.sillas_reservadas }}/{{ r.totales.ocupacion.sillas_ofrecidas }})</td>
+                  <td>{{ r.totales.operacion.novedades }}</td>
+                  <td>{{ r.totales.operacion.incidentes_graves }}</td>
+                  <td>{{ r.totales.operacion.buses_activos }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="users-footer">Ventas = pagos aprobados por fecha de pago. Ocupación = sillas de reservas activas / sillas asignadas al bus de cada salida.</p>
+        </div>
+      }
+    } @else {
+      <p class="rg-nota">Ventas = pagos aprobados por fecha de pago. Ocupación = sillas de reservas activas / sillas asignadas al bus de cada salida.</p>
+    }
+  }
+</section>
